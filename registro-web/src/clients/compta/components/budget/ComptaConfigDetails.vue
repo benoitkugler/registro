@@ -97,7 +97,7 @@
         </v-col>
       </v-row>
 
-      <v-row>
+      <v-row v-if="showFraisACVE">
         <v-col>
           <MontantField
             :model-value="montant(inner.ChauffageMDR)"
@@ -129,7 +129,7 @@
           ></MontantField>
         </v-col>
       </v-row>
-      <v-row>
+      <v-row v-if="showFraisACVE">
         <v-col>
           <MontantField
             :model-value="montant(inner.AssoCars[0])"
@@ -174,6 +174,7 @@ import { computed, ref, watch } from "vue";
 import { type Montant } from "@/clients/backoffice/logic/api";
 import MontantField from "@/components/MontantField.vue";
 import type { ComptaConfigOut, Int } from "../../logic/api";
+import { showFraisACVE } from "../../logic/logic.ts";
 import { copy } from "@/utils";
 
 const props = defineProps<{

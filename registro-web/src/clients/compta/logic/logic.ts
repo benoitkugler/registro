@@ -16,6 +16,9 @@ import { isDateZero } from "@/components/date";
 import type { RouteLocationNormalizedLoaded } from "vue-router";
 import type { CampItem } from "@/clients/directeurs/logic/api";
 
+/** ACVE-only compta features (MDR costs and association vehicles). */
+export const showFraisACVE = import.meta.env.VITE_ASSO === "acve";
+
 class Controller extends AbstractAPI {
   public isAdmin: boolean = false;
   public idCompta: IdComptaCamp = -1 as IdComptaCamp;

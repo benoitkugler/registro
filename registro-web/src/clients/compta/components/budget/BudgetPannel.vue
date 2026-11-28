@@ -160,7 +160,7 @@
     <v-card subtitle="Hébergement" class="my-2" color="yellow-accent-1">
       <v-card-text>
         <v-row justify="space-between">
-          <template v-if="props.camp.AtMDR">
+          <template v-if="showFraisACVE && props.camp.AtMDR">
             <v-col>
               <HelpTooltip :text="chauffageTooltip"></HelpTooltip>
               Participation au chauffage MdR :
@@ -297,7 +297,7 @@
           </v-col>
           <v-divider vertical thickness="1"></v-divider>
           <v-col cols="4">
-            <v-row v-if="props.camp.AtMDR">
+            <v-row v-if="showFraisACVE && props.camp.AtMDR">
               <v-col align-self="center" class="text-center">
                 Matériel pédagogique MdR :
                 {{ Formatters.montant(props.resolved.MaterielMDR) }}
@@ -363,9 +363,9 @@
             </v-row>
           </v-col>
 
-          <v-divider vertical thickness="1"></v-divider>
+          <v-divider v-if="showFraisACVE" vertical thickness="1"></v-divider>
 
-          <v-col cols="6">
+          <v-col v-if="showFraisACVE" cols="6">
             <v-row>
               <v-col cols="12">
                 <IntField
@@ -449,7 +449,7 @@ import {
   type ResolvedBudget,
 } from "../../logic/api.ts";
 import { Camps, copy, Formatters } from "@/utils.ts";
-import { controller } from "../../logic/logic.ts";
+import { controller, showFraisACVE } from "../../logic/logic.ts";
 import HelpTooltip from "./HelpTooltip.vue";
 import MealField from "./MealField.vue";
 

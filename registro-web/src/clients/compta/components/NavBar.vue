@@ -85,7 +85,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useDisplay } from "vuetify";
-import { CachedTokens } from "../logic/logic";
+import { CachedTokens, showFraisACVE } from "../logic/logic";
 
 const props = defineProps<{
   hideMenu?: boolean;
@@ -96,8 +96,6 @@ const logo = `${import.meta.env.BASE_URL}${import.meta.env.VITE_ASSO}/logo.png`;
 const version = `v${VITE_APP_VERSION}`;
 
 const { smAndUp, mobile } = useDisplay();
-
-const showFraisACVE = import.meta.env.VITE_ASSO == "acve";
 
 const rail = ref(true);
 </script>
