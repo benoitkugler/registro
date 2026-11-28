@@ -2,7 +2,9 @@
   <NavBar></NavBar>
 
   <v-dialog v-model="showConfigs" max-width="1200">
-    <ConfigsPannel></ConfigsPannel>
+    <ConfigsPannel
+      :readonly-config="controller.isAdmin ? undefined : data?.Config"
+    ></ConfigsPannel>
   </v-dialog>
 
   <v-responsive class="fill-height ma-2">
@@ -31,9 +33,9 @@
           </v-btn>
         </v-btn-toggle>
         <v-divider vertical thickness="1" class="mx-2"></v-divider>
-        <v-btn flat :disabled="!controller.isAdmin" @click="showConfigs = true">
+        <v-btn flat @click="showConfigs = true">
           <template v-slot:prepend><v-icon>mdi-cog</v-icon></template>
-          Réglages</v-btn
+          {{ controller.isAdmin ? "Réglages" : "Configuration" }}</v-btn
         >
       </template>
       <v-card-text v-if="budget && camp">

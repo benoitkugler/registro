@@ -8,6 +8,7 @@
     @update:model-value="(v) => (model = v.Cent)"
     :label="props.label"
     readonly-currency
+    :readonly="props.readonly"
     :hint="props.hint"
     :hide-details="!props.hint"
   ></MontantField>
@@ -20,6 +21,7 @@ import type { Int } from "../../logic/api";
 const props = defineProps<{
   label: string;
   hint?: string;
+  readonly?: boolean;
 }>();
 
 const model = defineModel<Int>({ required: true });

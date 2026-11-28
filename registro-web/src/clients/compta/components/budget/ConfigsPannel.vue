@@ -1,9 +1,14 @@
 <template>
   <v-card
     title="Paramètres de calcul du budget"
-    subtitle="Au maximum une configuration par année peut être définie."
+    :subtitle="
+      readonly
+        ? 'Configuration utilisée pour ce camp (lecture seule).'
+        : 'Au maximum une configuration par année peut être définie.'
+    "
   >
     <v-dialog
+      v-if="!readonly"
       :model-value="toDelete != null"
       @update:model-value="toDelete = null"
       max-width="600"
@@ -22,7 +27,7 @@
     </v-dialog>
     <v-card-text>
       <v-row>
-        <v-col cols="3">
+        <v-col v-if="!readonly" cols="3">
           <v-card subtitle="Années">
             <template v-slot:append>
               <v-btn icon size="x-small" @click="createConfig"
@@ -70,6 +75,7 @@
             >
               <ComptaConfigDetails
                 :config="config"
+                :readonly="readonly"
                 @update="updateConfig"
               ></ComptaConfigDetails>
             </v-window-item>
@@ -81,30 +87,36 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import ComptaConfigDetails from "./ComptaConfigDetails.vue";
 import { controller } from "../../logic/logic.ts";
 import type { ComptaConfig } from "../../logic/api.ts";
 
-// const props = defineProps<{
-//   config: ComptaConfig;
-// }>();
+const props = defineProps<{
+  readonlyConfig?: ComptaConfig;
+}>();
 
-// const emit = defineEmits<{
-//   (e: "update"): void;
-// }>();
+const readonly = computed(() => props.readonlyConfig != null);
 
-onMounted(fetchConfigs);
+onMounted(() => {
+  if (!readonly.value) void fetchConfigs();
+});
 
 const currentConfig = ref(0);
-const budgetConfigs = ref<ComptaConfig[]>([]);
+const allConfigs = ref<ComptaConfig[]>([]);
+const budgetConfigs = computed<ComptaConfig[]>(() => {
+  if (readonly.value && props.readonlyConfig) return [props.readonlyConfig];
+  return allConfigs.value;
+});
+
 async function fetchConfigs() {
   const res = await controller.GetComptaConfigs();
   if (res === undefined) return;
-  budgetConfigs.value = res || [];
+  allConfigs.value = res || [];
 }
 
 async function createConfig() {
+  if (readonly.value) return;
   const res = await controller.CreateComptaConfig();
   if (res === undefined) return;
   controller.showMessage("Configuration ajoutée avec succès.");
@@ -113,17 +125,16 @@ async function createConfig() {
 
 const toDelete = ref<ComptaConfig | null>(null);
 async function deleteConfig() {
-  if (toDelete.value == null) return;
+  if (readonly.value || toDelete.value == null) return;
   const res = await controller.DeleteComptaConfig({ id: toDelete.value.Id });
   if (res === undefined) return;
   controller.showMessage("Configuration supprimée avec succès.");
-  budgetConfigs.value = budgetConfigs.value.filter(
-    (c) => c.Id != toDelete.value?.Id,
-  );
+  allConfigs.value = allConfigs.value.filter((c) => c.Id != toDelete.value?.Id);
   toDelete.value = null;
 }
 
 async function updateConfig(config: ComptaConfig) {
+  if (readonly.value) return;
   const res = await controller.UpdateComptaConfig(config);
   if (res === undefined) return;
   controller.showMessage("Configuration mise à jour avec succès.");

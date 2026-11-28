@@ -13,6 +13,7 @@
         :min="props.min === undefined ? undefined : props.min / 100"
         :max="props.max === undefined ? undefined : props.max / 100"
         :disabled="props.disabled"
+        :readonly="props.readonly"
         :model-value="modelValue.Cent / 100"
         @update:model-value="
           (v) =>
@@ -35,6 +36,7 @@
         variant="outlined"
         density="compact"
         :disabled="props.disabled"
+        :readonly="props.readonly"
         :items="currencyItems"
         :model-value="modelValue.Currency"
         :hide-details="props.hideDetails"
@@ -59,6 +61,7 @@ const props = defineProps<{
   label: string;
   hideDetails?: boolean;
   readonlyCurrency?: boolean;
+  readonly?: boolean;
   disabled?: boolean;
   autofocus?: boolean;
   hint?: string;
