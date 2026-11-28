@@ -15,6 +15,7 @@ import (
 	"registro/generators/pdfcreator"
 	"registro/immich"
 	"registro/logic"
+	"registro/logic/justificatifs"
 	"registro/mails"
 	"registro/onlinepay"
 	"registro/onlinepay/ancv"
@@ -585,22 +586,15 @@ func (ct *Controller) renderAttestationPresence(id ds.IdDossier) ([]byte, error)
 	if err != nil {
 		return nil, err
 	}
-	filtered, allStarted := dossier.ParticipantsExtReal() // restrict to inscrits with started camp
-	if !allStarted {
-		return nil, fmt.Errorf("internal error: some camps have not started")
-	}
 	responsable := dossier.Responsable()
 	destinataire := pdfcreator.Destinataire{
-		NomPrenom:  responsable.NOMPrenom(),
+		Nom:        responsable.Nom,
+		Prenom:     responsable.Prenom,
 		Adresse:    responsable.Adresse,
 		CodePostal: responsable.CodePostal,
 		Ville:      responsable.Ville,
 	}
-	content, err := pdfcreator.CreateAttestationPresence(ct.asso, destinataire, filtered)
-	if err != nil {
-		return nil, err
-	}
-	return content, nil
+	return justificatifs.RenderAttestationPresence(ct.asso, dossier, destinataire)
 }
 
 func (ct *Controller) DownloadFacture(c echo.Context) error {
@@ -624,29 +618,13 @@ func (ct *Controller) renderFacture(id ds.IdDossier) ([]byte, error) {
 	}
 	responsable := dossier.Responsable()
 	destinataire := pdfcreator.Destinataire{
-		NomPrenom:  responsable.NOMPrenom(),
+		Nom:        responsable.Nom,
+		Prenom:     responsable.Prenom,
 		Adresse:    responsable.Adresse,
 		CodePostal: responsable.CodePostal,
 		Ville:      responsable.Ville,
 	}
-	filtered, allStarted := dossier.ParticipantsExtReal() // restrict to inscrits with started camp
-	if !allStarted {
-		return nil, fmt.Errorf("internal error: some camps have not started")
-	}
-
-	// sort by time
-	finances := dossier.Publish(ct.key, ct.asso.AcomptePercent)
-	var paiements []ds.Paiement
-	for _, p := range finances.Paiements {
-		paiements = append(paiements, p)
-	}
-	slices.SortFunc(paiements, func(a, b ds.Paiement) int { return a.Time.Compare(b.Time) })
-
-	content, err := pdfcreator.CreateFacture(ct.asso, destinataire, filtered, finances.Bilan, paiements)
-	if err != nil {
-		return nil, err
-	}
-	return content, nil
+	return justificatifs.RenderFacture(ct.key, ct.asso, dossier, destinataire)
 }
 
 func (ct *Controller) AcceptePlaceLiberee(c echo.Context) error {

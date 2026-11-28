@@ -105,10 +105,16 @@ func CreateListeVetements(cfg config.Asso, liste cps.ListeVetements, camp string
 }
 
 type Destinataire struct {
-	NomPrenom  string
+	Nom        string
+	Prenom     string
 	Adresse    string
 	CodePostal string
 	Ville      string
+}
+
+// NomPrenom formats the recipient name like [pr.Identite.NOMPrenom].
+func (d Destinataire) NomPrenom() string {
+	return (pr.Identite{Nom: d.Nom, Prenom: d.Prenom}).NOMPrenom()
 }
 
 // CreateAttestationPresence returns a PDF document.

@@ -167,6 +167,14 @@ func TestListeVetements(t *testing.T) {
 	tu.Write(t, "ListeVetements.pdf", content)
 }
 
+func TestDestinataireNomPrenom(t *testing.T) {
+	d := Destinataire{Nom: "kugler", Prenom: "benoit"}
+	tu.Assert(t, d.NomPrenom() == "KUGLER Benoit")
+
+	empty := Destinataire{}
+	tu.Assert(t, empty.NomPrenom() == " ")
+}
+
 func TestAttestationPresence(t *testing.T) {
 	camp := camps.Camp{
 		Nom:       "C2",
@@ -181,7 +189,8 @@ func TestAttestationPresence(t *testing.T) {
 
 	ti := time.Now()
 	content, err := CreateAttestationPresence(asso, Destinataire{
-		NomPrenom:  "Kugler benoit",
+		Nom:        "Kugler",
+		Prenom:     "Benoit",
 		Adresse:    "200, Route de Dieulefit",
 		CodePostal: "07568",
 		Ville:      "Montélimar",
@@ -210,7 +219,8 @@ func TestFacture(t *testing.T) {
 
 	ti := time.Now()
 	content, err := CreateFacture(asso, Destinataire{
-		NomPrenom:  "Kugler benoit",
+		Nom:        "Kugler",
+		Prenom:     "Benoit",
 		Adresse:    "200, Route de Dieulefit",
 		CodePostal: "07568",
 		Ville:      "Montélimar",

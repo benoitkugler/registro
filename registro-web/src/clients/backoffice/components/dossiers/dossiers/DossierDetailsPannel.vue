@@ -56,7 +56,15 @@
             subtitle="Notification par email"
           >
           </v-list-item>
-          <v-divider></v-divider>
+          <v-divider thickness="1"></v-divider>
+          <v-list-item
+            prepend-icon="mdi-file-download"
+            @click="openJustificatifs"
+            title="Télécharger les justificatifs..."
+            subtitle="Personnaliser le destinataire"
+          >
+          </v-list-item>
+          <v-divider thickness="1"></v-divider>
           <v-list-item
             prepend-icon="mdi-cash-plus"
             @click="emit('createPaiement')"
@@ -317,6 +325,73 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <!-- justificatifs dialog -->
+    <v-dialog
+      :model-value="justificatifDest != null"
+      @update:model-value="justificatifDest = null"
+      max-width="800px"
+    >
+      <v-card
+        title="Télécharger les justificatifs"
+        subtitle="Le destinataire est initialisé depuis le responsable, et peut être modifié pour ce document."
+        v-if="justificatifDest"
+      >
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" md="6">
+              <v-text-field
+                density="compact"
+                variant="outlined"
+                label="Nom"
+                v-model="justificatifDest.Nom"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-text-field
+                density="compact"
+                variant="outlined"
+                label="Prénom"
+                v-model="justificatifDest.Prenom"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12">
+              <v-text-field
+                density="compact"
+                variant="outlined"
+                label="Adresse"
+                v-model="justificatifDest.Adresse"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" md="4">
+              <v-text-field
+                density="compact"
+                variant="outlined"
+                label="Code postal"
+                v-model="justificatifDest.CodePostal"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" md="8">
+              <v-text-field
+                density="compact"
+                variant="outlined"
+                label="Ville"
+                v-model="justificatifDest.Ville"
+              ></v-text-field>
+            </v-col>
+          </v-row>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn prepend-icon="mdi-download" @click="downloadAttestation"
+            >Attestation de présence</v-btn
+          >
+          <v-btn prepend-icon="mdi-download" @click="downloadFacture"
+            >Facture</v-btn
+          >
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-card>
 </template>
 
@@ -333,6 +408,7 @@ import {
   type Event,
   type IdAide,
   type IdParticipant,
+  type JustificatifDownloadIn,
   type Paiement,
   type Participant,
   type ParticipantsCreateIn,
@@ -344,6 +420,7 @@ import {
   copyToClipboard,
   Formatters,
   Personnes,
+  saveBlobAsFile,
 } from "@/utils";
 import PaiementEditCard from "./PaiementEditCard.vue";
 import { controller } from "@/clients/backoffice/logic/logic";
@@ -426,4 +503,38 @@ const showMergeCard = ref(false);
 
 const showMessage = ref(false);
 const messageContenu = ref("");
+
+const justificatifDest = ref<JustificatifDownloadIn | null>(null);
+
+async function openJustificatifs() {
+  const responsable = await controller.PersonnesLoad({
+    id: props.dossier.Dossier.IdResponsable,
+  });
+  if (responsable === undefined) return;
+
+  justificatifDest.value = {
+    IdDossier: props.dossier.Dossier.Dossier.Id,
+    Nom: responsable.Nom,
+    Prenom: responsable.Prenom,
+    Adresse: responsable.Adresse,
+    CodePostal: responsable.CodePostal,
+    Ville: responsable.Ville,
+  };
+}
+
+async function downloadAttestation() {
+  if (!justificatifDest.value) return;
+  const res = await controller.DossiersDownloadAttestationPresence(
+    justificatifDest.value,
+  );
+  if (res === undefined) return;
+  saveBlobAsFile(res.blob, res.filename);
+}
+
+async function downloadFacture() {
+  if (!justificatifDest.value) return;
+  const res = await controller.DossiersDownloadFacture(justificatifDest.value);
+  if (res === undefined) return;
+  saveBlobAsFile(res.blob, res.filename);
+}
 </script>

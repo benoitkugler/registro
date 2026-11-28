@@ -73,6 +73,8 @@ func setupRoutesBackoffice(e *echo.Echo, ct *backoffice.Controller) {
 	gr.PUT("/api/v1/backoffice/dossiers", ct.DossiersCreate)
 	gr.POST("/api/v1/backoffice/dossiers", ct.DossiersUpdate)
 	gr.DELETE("/api/v1/backoffice/dossiers", ct.DossiersDelete)
+	gr.POST("/api/v1/backoffice/dossiers/download/attestation", ct.DossiersDownloadAttestationPresence)
+	gr.POST("/api/v1/backoffice/dossiers/download/facture", ct.DossiersDownloadFacture)
 
 	gr.PUT("/api/v1/backoffice/dossiers/remises-hints", ct.DossiersRemisesHint)
 	gr.POST("/api/v1/backoffice/dossiers/remises-hints", ct.DossiersApplyRemisesHints)

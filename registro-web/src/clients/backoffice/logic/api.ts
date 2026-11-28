@@ -153,6 +153,15 @@ export interface InscritHeader {
   Personne: string;
   Camp: string;
 }
+// registro/controllers/backoffice.JustificatifDownloadIn
+export interface JustificatifDownloadIn {
+  IdDossier: IdDossier;
+  Nom: string;
+  Prenom: string;
+  Adresse: string;
+  CodePostal: string;
+  Ville: string;
+}
 // registro/controllers/backoffice.LogginOut
 export interface LogginOut {
   IsValid: boolean;
@@ -1871,6 +1880,52 @@ export abstract class AbstractAPI {
         params: { id: String(params["id"]) },
       });
       return true;
+    } catch (error) {
+      this.handleError(error);
+    }
+  }
+
+  /** DossiersDownloadAttestationPresence performs the request and handles the error */
+  async DossiersDownloadAttestationPresence(params: JustificatifDownloadIn) {
+    const fullUrl =
+      this.baseURL + "/api/v1/backoffice/dossiers/download/attestation";
+    this.startRequest();
+    try {
+      const rep: AxiosResponse<Blob> = await Axios.post(fullUrl, params, {
+        headers: this.getHeaders(),
+        responseType: "arraybuffer",
+      });
+
+      const header = rep.headers["content-disposition"];
+      const startIndex = header.indexOf("filename=") + 9;
+      const endIndex = header.length;
+      const filename = decodeURIComponent(
+        header.substring(startIndex, endIndex),
+      );
+      return { blob: rep.data, filename: filename };
+    } catch (error) {
+      this.handleError(error);
+    }
+  }
+
+  /** DossiersDownloadFacture performs the request and handles the error */
+  async DossiersDownloadFacture(params: JustificatifDownloadIn) {
+    const fullUrl =
+      this.baseURL + "/api/v1/backoffice/dossiers/download/facture";
+    this.startRequest();
+    try {
+      const rep: AxiosResponse<Blob> = await Axios.post(fullUrl, params, {
+        headers: this.getHeaders(),
+        responseType: "arraybuffer",
+      });
+
+      const header = rep.headers["content-disposition"];
+      const startIndex = header.indexOf("filename=") + 9;
+      const endIndex = header.length;
+      const filename = decodeURIComponent(
+        header.substring(startIndex, endIndex),
+      );
+      return { blob: rep.data, filename: filename };
     } catch (error) {
       this.handleError(error);
     }
