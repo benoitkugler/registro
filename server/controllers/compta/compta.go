@@ -200,8 +200,9 @@ type VentilationMontant struct {
 }
 
 type comptaLoader struct {
-	camp cps.Camp
-	taux ds.Taux
+	camp     cps.Camp
+	taux     ds.Taux
+	currency ds.Currency // of the Config, asso wide
 
 	compta ca.ComptaCamp
 	budget ca.ComptaBudget // may be empty
@@ -219,7 +220,7 @@ type comptaLoader struct {
 	recordsForBus ca.ComptaRecordBuss
 }
 
-func newComptaLoaders(db *sql.DB, ids []ca.IdComptaCamp) ([]comptaLoader, error) {
+func newComptaLoaders(db *sql.DB, ids []ca.IdComptaCamp, currency ds.Currency) ([]comptaLoader, error) {
 	out := make([]comptaLoader, len(ids))
 
 	err := utils.InTx(db, func(tx *sql.Tx) error {
@@ -228,7 +229,7 @@ func newComptaLoaders(db *sql.DB, ids []ca.IdComptaCamp) ([]comptaLoader, error)
 			return err
 		}
 		for index, id := range ids {
-			out[index], err = newComptaLoader(tx, comptas[id])
+			out[index], err = newComptaLoader(tx, comptas[id], currency)
 			if err != nil {
 				return err
 			}
@@ -239,7 +240,7 @@ func newComptaLoaders(db *sql.DB, ids []ca.IdComptaCamp) ([]comptaLoader, error)
 	return out, err
 }
 
-func newComptaLoader(db ca.DB, compta ca.ComptaCamp) (comptaLoader, error) {
+func newComptaLoader(db ca.DB, compta ca.ComptaCamp, currency ds.Currency) (comptaLoader, error) {
 	camp, err := cps.SelectCamp(db, compta.IdCamp)
 	if err != nil {
 		return comptaLoader{}, utils.SQLError(err)
@@ -293,7 +294,21 @@ func newComptaLoader(db ca.DB, compta ca.ComptaCamp) (comptaLoader, error) {
 		}
 	}
 
-	return comptaLoader{camp, taux, compta, budget, config, finances, participants, equipiers, directeur, records, subrecords, forBus}, nil
+	return comptaLoader{
+		camp:          camp,
+		taux:          taux,
+		currency:      currency,
+		compta:        compta,
+		budget:        budget,
+		config:        config,
+		finances:      finances,
+		participants:  participants,
+		equipiers:     equipiers,
+		directeur:     directeur,
+		records:       records,
+		subrecords:    subrecords,
+		recordsForBus: forBus,
+	}, nil
 }
 
 // do not include waiting list
@@ -503,7 +518,7 @@ func (ct *Controller) compileDetails(idCompta ca.IdComptaCamp) (CampSummary, err
 		return CampSummary{}, utils.SQLError(err)
 	}
 
-	ld, err := newComptaLoader(ct.db, compta)
+	ld, err := newComptaLoader(ct.db, compta, ct.asso.ComptaCurrency)
 	if err != nil {
 		return CampSummary{}, err
 	}

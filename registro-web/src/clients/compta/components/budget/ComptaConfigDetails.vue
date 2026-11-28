@@ -20,39 +20,49 @@
           </v-card-subtitle>
         </v-col>
         <v-col align-self="center">
-          <EurosField
-            v-model="inner.MealsCost[0]"
+          <MontantField
+            :model-value="montant(inner.MealsCost[0])"
+            @update:model-value="(v) => (inner.MealsCost[0] = v.Cent)"
+            readonly-currency
             label="Petit déjeuner"
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
         <v-col align-self="center">
-          <EurosField
-            v-model="inner.MealsCost[1]"
+          <MontantField
+            :model-value="montant(inner.MealsCost[1])"
+            @update:model-value="(v) => (inner.MealsCost[1] = v.Cent)"
+            readonly-currency
             label="Midi"
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
         <v-col align-self="center">
-          <EurosField
-            v-model="inner.MealsCost[2]"
+          <MontantField
+            :model-value="montant(inner.MealsCost[2])"
+            @update:model-value="(v) => (inner.MealsCost[2] = v.Cent)"
+            readonly-currency
             label="Goûter"
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
         <v-col align-self="center">
-          <EurosField
-            v-model="inner.MealsCost[3]"
+          <MontantField
+            :model-value="montant(inner.MealsCost[3])"
+            @update:model-value="(v) => (inner.MealsCost[3] = v.Cent)"
+            readonly-currency
             label="Soir"
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
         <v-col align-self="center">
-          <EurosField
-            v-model="inner.MealsCost[4]"
+          <MontantField
+            :model-value="montant(inner.MealsCost[4])"
+            @update:model-value="(v) => (inner.MealsCost[4] = v.Cent)"
+            readonly-currency
             label="Cinquième"
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
       </v-row>
       <v-row>
@@ -89,54 +99,66 @@
 
       <v-row>
         <v-col>
-          <EurosField
-            v-model="inner.ChauffageMDR"
+          <MontantField
+            :model-value="montant(inner.ChauffageMDR)"
+            @update:model-value="(v) => (inner.ChauffageMDR = v.Cent)"
+            readonly-currency
             label="Chauffage MdR"
             hint="Coût du chauffage pour une journée (actif de Novembre à Avril)"
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
         <v-col>
-          <EurosField
-            v-model="inner.EntretienMDR"
+          <MontantField
+            :model-value="montant(inner.EntretienMDR)"
+            @update:model-value="(v) => (inner.EntretienMDR = v.Cent)"
+            readonly-currency
             label="Entretien MdR"
             hint="Frais d'entretien pour une journée et un participant"
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
         <v-col>
-          <EurosField
-            v-model="inner.MaterielMDR"
+          <MontantField
+            :model-value="montant(inner.MaterielMDR)"
+            @update:model-value="(v) => (inner.MaterielMDR = v.Cent)"
+            readonly-currency
             label="Matériel MdR"
             hint="Coût du matériel pour une journée et un participant"
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
       </v-row>
       <v-row>
         <v-col>
-          <EurosField
-            v-model="inner.AssoCars[0]"
+          <MontantField
+            :model-value="montant(inner.AssoCars[0])"
+            @update:model-value="(v) => (inner.AssoCars[0] = v.Cent)"
+            readonly-currency
             label="Frais Bus"
             hint="Coût d'utilisation, au kilomètre, du bus de l'association."
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
         <v-col>
-          <EurosField
-            v-model="inner.AssoCars[1]"
+          <MontantField
+            :model-value="montant(inner.AssoCars[1])"
+            @update:model-value="(v) => (inner.AssoCars[1] = v.Cent)"
+            readonly-currency
             label="Frais Minibus"
             hint="Coût d'utilisation, au kilomètre, d'un minibus de l'association."
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
         <v-col>
-          <EurosField
-            v-model="inner.AssoCars[2]"
+          <MontantField
+            :model-value="montant(inner.AssoCars[2])"
+            @update:model-value="(v) => (inner.AssoCars[2] = v.Cent)"
+            readonly-currency
             label="Frais Véhicule léger"
             hint="Coût d'utilisation, au kilomètre, d'un véhicule léger de l'association."
             :readonly="props.readonly"
-          ></EurosField>
+          ></MontantField>
         </v-col>
       </v-row>
     </v-card-text>
@@ -148,19 +170,26 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
-import type { ComptaConfig } from "../../logic/api";
+import { computed, ref, watch } from "vue";
+import { type Montant } from "@/clients/backoffice/logic/api";
+import MontantField from "@/components/MontantField.vue";
+import type { ComptaConfigOut, Int } from "../../logic/api";
 import { copy } from "@/utils";
-import EurosField from "./EurosField.vue";
 
 const props = defineProps<{
-  config: ComptaConfig;
+  config: ComptaConfigOut;
   readonly?: boolean;
 }>();
 
 const emit = defineEmits<{
-  (e: "update", cfg: ComptaConfig): void;
+  (e: "update", cfg: ComptaConfigOut): void;
 }>();
+
+const backofficeCurrency = computed(() => props.config.Currency);
+
+function montant(cents: Int): Montant {
+  return { Cent: cents, Currency: backofficeCurrency.value };
+}
 
 const inner = ref(copy(props.config));
 

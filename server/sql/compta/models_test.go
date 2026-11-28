@@ -117,3 +117,15 @@ func TestBudget(t *testing.T) {
 		tu.AssertNoErr(t, err)
 	}
 }
+
+func TestCarsKmsResolveCurrency(t *testing.T) {
+	kms := CarsKms{2, 3, 4}
+	costs := CarsCosts{10, 20, 30}
+	wantCent := 2*10 + 3*20 + 4*30
+
+	got := kms.Resolve(costs, dossiers.Euros)
+	tu.Assert(t, got == dossiers.Montant{Cent: wantCent, Currency: dossiers.Euros})
+
+	got = kms.Resolve(costs, dossiers.FrancsSuisse)
+	tu.Assert(t, got == dossiers.Montant{Cent: wantCent, Currency: dossiers.FrancsSuisse})
+}

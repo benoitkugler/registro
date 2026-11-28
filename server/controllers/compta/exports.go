@@ -44,7 +44,7 @@ func (ct *Controller) getEcritures(idCompta ca.IdComptaCamp) ([]byte, string, er
 		return nil, "", utils.SQLError(err)
 	}
 
-	ld, err := newComptaLoader(ct.db, compta)
+	ld, err := newComptaLoader(ct.db, compta, ct.asso.ComptaCurrency)
 	if err != nil {
 		return nil, "", err
 	}
@@ -87,7 +87,7 @@ func (ct *Controller) DownloadBilanCamps(c echo.Context) error {
 }
 
 func (ct *Controller) getBilanCamps(args BilanCampsIn) ([]byte, string, error) {
-	loaders, err := newComptaLoaders(ct.db, args.Ids)
+	loaders, err := newComptaLoaders(ct.db, args.Ids, ct.asso.ComptaCurrency)
 	if err != nil {
 		return nil, "", err
 	}

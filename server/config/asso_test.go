@@ -1,6 +1,10 @@
 package config
 
-import "testing"
+import (
+	"testing"
+
+	ds "registro/sql/dossiers"
+)
 
 func TestAsso(t *testing.T) {
 	if repere.ID != "repere" || acve.ID != "acve" {
@@ -11,6 +15,9 @@ func TestAsso(t *testing.T) {
 	}
 	if acve.ComptaContactLabel != "le centre" || repere.ComptaContactLabel != "le comptable" {
 		t.Fatal("unexpected ComptaContactLabel")
+	}
+	if acve.ComptaCurrency != ds.Euros || repere.ComptaCurrency != ds.FrancsSuisse {
+		t.Fatal("unexpected compta currency")
 	}
 	if acve.OnlinePayProvider != OnlinePayStripe || repere.OnlinePayProvider != OnlinePayPayrexx {
 		t.Fatal("unexpected online payment provider")

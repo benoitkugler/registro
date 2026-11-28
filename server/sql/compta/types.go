@@ -147,7 +147,7 @@ type Rents []NamedCost
 
 type Activities []NamedCost
 
-// MealsCosts stores the cost, in € cent , of one meal
+// MealsCosts stores the cost, in cents of the asso-wide compta currency, of one meal
 type MealsCosts [Cinquieme + 1]int32
 
 type CarKind uint8
@@ -161,14 +161,14 @@ const (
 const nbCarKind = CarCar + 1
 
 // CarsCosts stores the kilometric cost for each kind of cars,
-// as € cents
+// in cents of the asso-wide compta currency
 type CarsCosts [nbCarKind]int32
 
 type CarsKms [nbCarKind]int32
 
-func (kms CarsKms) Resolve(costs CarsCosts) ds.Montant {
+func (kms CarsKms) Resolve(costs CarsCosts, currency ds.Currency) ds.Montant {
 	return ds.Montant{
 		Cent:     Cent(kms[CarBus]*costs[CarBus] + kms[CarMinibus]*costs[CarMinibus] + kms[CarCar]*costs[CarCar]),
-		Currency: ds.Euros,
+		Currency: currency,
 	}
 }

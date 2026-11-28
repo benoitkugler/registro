@@ -80,6 +80,7 @@ func TestResolveMealsCount(t *testing.T) {
 
 func TestResolveBudget(t *testing.T) {
 	eur := func(cents int) ds.Montant { return ds.Montant{Cent: cents, Currency: ds.Euros} }
+	chf := func(cents int) ds.Montant { return ds.Montant{Cent: cents, Currency: ds.FrancsSuisse} }
 
 	for _, test := range []struct {
 		name      string
@@ -192,6 +193,44 @@ func TestResolveBudget(t *testing.T) {
 				Depenses:        eur(4890),
 				Bilan:           eur(10110),
 				BilanPercentage: 67,
+			},
+		},
+		{
+			name: "config costs use the asso currency",
+			loader: comptaLoader{
+				currency: ds.FrancsSuisse,
+				camp: cps.Camp{
+					Duree:     1,
+					DateDebut: shared.NewDate(2026, time.June, 1),
+					Lieu:      "Var",
+					Prix:      chf(10000),
+				},
+				taux:         ds.Taux{Euros: 1000, FrancsSuisse: 1106},
+				participants: cps.Participants{1: {Statut: cps.Inscrit}},
+			},
+			origin: ca.ComptaBudget{
+				StartMealInscrits: ca.PetitDejeuner,
+				EndMealInscrits:   ca.Cinquieme,
+				AssoCarKms:        ca.CarsKms{1, 0, 0},
+			},
+			config: ca.ComptaConfig{
+				MealsCost: ca.MealsCosts{100, 100, 100, 100, 100},
+				AssoCars:  ca.CarsCosts{50, 0, 0},
+			},
+			want: ResolvedBudget{
+				Duree:           1,
+				Inscrits:        1,
+				Prix:            chf(10000),
+				FoodInscrits:    chf(500),
+				FoodEquipiers:   chf(0),
+				FoodTotal:       chf(500),
+				HostTotal:       chf(0),
+				ActivitiesTotal: chf(0),
+				TransportTotal:  chf(50),
+				Pensions:        chf(10000),
+				Depenses:        chf(550),
+				Bilan:           chf(9450),
+				BilanPercentage: 94,
 			},
 		},
 	} {

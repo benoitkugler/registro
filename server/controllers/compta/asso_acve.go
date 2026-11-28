@@ -65,11 +65,11 @@ func (ld *comptaLoader) budgetFraisMDR(config ca.ComptaConfig, totalPeople int) 
 	// chauffage is activated from november to april
 	m := ld.camp.DateDebut.Time().Month()
 	if m >= time.November || m <= time.April {
-		chauffage = ds.Montant{Cent: config.ChauffageMDR * ld.camp.Duree, Currency: ds.Euros}
+		chauffage = ds.Montant{Cent: config.ChauffageMDR * ld.camp.Duree, Currency: ld.currency}
 	}
 	// number of days * number of people
 	daysPeople := ld.camp.Duree * totalPeople
-	entretien = ds.Montant{Cent: config.EntretienMDR * daysPeople, Currency: ds.Euros}
+	entretien = ds.Montant{Cent: config.EntretienMDR * daysPeople, Currency: ld.currency}
 
 	return
 }
@@ -111,8 +111,7 @@ type BusExpense struct {
 	Total       ds.Montant
 }
 
-// all value are in €, since it is only used
-// for ACVE
+// all values are in cents of the asso-wide compta currency
 type ResolvedFraisMDR struct {
 	Bus            []ResolvedBus
 	ExpensesForBus []BusExpense
@@ -125,13 +124,13 @@ type ResolvedFraisMDR struct {
 }
 
 func (ld *comptaLoader) resolveFraisMDR() (out ResolvedFraisMDR) {
-	return resolveFraismdr(ld.compta.FraisMDR, ld.config, ld.subrecords, ld.recordsForBus, ld.camp.Duree, ld.inscrits(), len(ld.equipiers), ld.atMDR())
+	return resolveFraismdr(ld.compta.FraisMDR, ld.config, ld.subrecords, ld.recordsForBus, ld.camp.Duree, ld.inscrits(), len(ld.equipiers), ld.atMDR(), ld.currency)
 }
 
-func resolveFraismdr(frais ca.FraisMDRACVE, config ca.ComptaConfig, subrecords ca.ComptaSubrecords, links ca.ComptaRecordBuss, days, inscrits, equipiers int, atMDR bool) (out ResolvedFraisMDR) {
+func resolveFraismdr(frais ca.FraisMDRACVE, config ca.ComptaConfig, subrecords ca.ComptaSubrecords, links ca.ComptaRecordBuss, days, inscrits, equipiers int, atMDR bool, currency ds.Currency) (out ResolvedFraisMDR) {
 	out.Bus = make([]ResolvedBus, len(frais.Bus))
 	for i, bus := range frais.Bus {
-		tarif := ds.Montant{Cent: Cent(config.AssoCars[bus.Kind]), Currency: ds.Euros}
+		tarif := ds.Montant{Cent: Cent(config.AssoCars[bus.Kind]), Currency: currency}
 		kms := bus.KmEnd - bus.KmStart
 		total := tarif.Mult(kms)
 		out.Bus[i] = ResolvedBus{
@@ -147,7 +146,7 @@ func resolveFraismdr(frais ca.FraisMDRACVE, config ca.ComptaConfig, subrecords c
 	for _, link := range links {
 		rec := subrecords[link.IdSubrecord]
 		exp := carExpenses(&rec)
-		out.ExpensesForBus = append(out.ExpensesForBus, BusExpense{rec.Id, rec.Description, ds.Montant{Cent: exp, Currency: ds.Euros}})
+		out.ExpensesForBus = append(out.ExpensesForBus, BusExpense{rec.Id, rec.Description, ds.Montant{Cent: exp, Currency: currency}})
 		out.TotalBus -= exp
 	}
 
@@ -316,7 +315,7 @@ func (ct *Controller) loadFraisMDR(id ca.IdComptaCamp) (ResolvedFraisMDR, error)
 		return ResolvedFraisMDR{}, utils.SQLError(err)
 	}
 
-	ld, err := newComptaLoader(ct.db, compta)
+	ld, err := newComptaLoader(ct.db, compta, ct.asso.ComptaCurrency)
 	if err != nil {
 		return ResolvedFraisMDR{}, err
 	}

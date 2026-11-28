@@ -7,6 +7,8 @@ import (
 	"os"
 	"slices"
 	"strings"
+
+	ds "registro/sql/dossiers"
 )
 
 type Asso struct {
@@ -26,6 +28,10 @@ type Asso struct {
 	// Dénomination du contact notifié depuis l'espace directeur,
 	// utilisée pour le libellé du bouton (ex: "le comptable", "le centre").
 	ComptaContactLabel string
+
+	// ComptaCurrency is the fixed, association-wide currency
+	// used by the compta configuration costs.
+	ComptaCurrency ds.Currency
 
 	MailsSettings MailsSettings
 
@@ -104,6 +110,8 @@ var acve = Asso{
 
 	ComptaContactLabel: "le centre",
 
+	ComptaCurrency: ds.Euros,
+
 	Icon:            "logo_acve.png",
 	BackgroundColor: "#b8dbf1", // rgb(184, 219, 241)
 	TextColor:       "#000000",
@@ -164,6 +172,8 @@ var repere = Asso{
 	ContactMail: "webmaster@lerepere.ch",
 
 	ComptaContactLabel: "le comptable",
+
+	ComptaCurrency: ds.FrancsSuisse,
 
 	Icon: "logo_repere.png",
 	// couleurs extraites de https://asso-repere.ch

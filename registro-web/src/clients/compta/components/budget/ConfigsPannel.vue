@@ -90,10 +90,10 @@
 import { computed, onMounted, ref } from "vue";
 import ComptaConfigDetails from "./ComptaConfigDetails.vue";
 import { controller } from "../../logic/logic.ts";
-import type { ComptaConfig } from "../../logic/api.ts";
+import type { ComptaConfig, ComptaConfigOut } from "../../logic/api.ts";
 
 const props = defineProps<{
-  readonlyConfig?: ComptaConfig;
+  readonlyConfig?: ComptaConfigOut;
 }>();
 
 const readonly = computed(() => props.readonlyConfig != null);
@@ -103,8 +103,8 @@ onMounted(() => {
 });
 
 const currentConfig = ref(0);
-const allConfigs = ref<ComptaConfig[]>([]);
-const budgetConfigs = computed<ComptaConfig[]>(() => {
+const allConfigs = ref<ComptaConfigOut[]>([]);
+const budgetConfigs = computed<ComptaConfigOut[]>(() => {
   if (readonly.value && props.readonlyConfig) return [props.readonlyConfig];
   return allConfigs.value;
 });
@@ -123,7 +123,7 @@ async function createConfig() {
   fetchConfigs();
 }
 
-const toDelete = ref<ComptaConfig | null>(null);
+const toDelete = ref<ComptaConfigOut | null>(null);
 async function deleteConfig() {
   if (readonly.value || toDelete.value == null) return;
   const res = await controller.DeleteComptaConfig({ id: toDelete.value.Id });
@@ -133,7 +133,7 @@ async function deleteConfig() {
   toDelete.value = null;
 }
 
-async function updateConfig(config: ComptaConfig) {
+async function updateConfig(config: ComptaConfigOut) {
   if (readonly.value) return;
   const res = await controller.UpdateComptaConfig(config);
   if (res === undefined) return;

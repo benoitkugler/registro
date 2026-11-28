@@ -439,11 +439,11 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from "vue";
 import {
-  Currency,
+  CurrencyLabels,
   type ActivityHint,
   type CampHeader,
   type ComptaBudget,
-  type ComptaConfig,
+  type ComptaConfigOut,
   type Int,
   type NamedCost,
   type ResolvedBudget,
@@ -458,7 +458,7 @@ const props = defineProps<{
   simulated: boolean;
   origin: ComptaBudget;
   resolved: ResolvedBudget;
-  config: ComptaConfig;
+  config: ComptaConfigOut;
 }>();
 
 const emit = defineEmits<{
@@ -479,19 +479,17 @@ const smallFoodTooltip = computed(
 );
 const chauffageTooltip = computed(
   () =>
-    `De Novembre à Avril, ${(props.config.ChauffageMDR / 100).toFixed(
-      2,
-    )}€ par jour`,
+    `De Novembre à Avril, ${(props.config.ChauffageMDR / 100).toFixed(2)} ${CurrencyLabels[props.config.Currency]} par jour`,
 );
 const entretienTooltip = computed(
   () =>
-    `${(props.config.EntretienMDR / 100).toFixed(2)}€ par jour et par inscrit`,
+    `${(props.config.EntretienMDR / 100).toFixed(2)} ${CurrencyLabels[props.config.Currency]} par jour et par inscrit`,
 );
 
 function addActivity() {
   inner.value.Activities = (inner.value.Activities || []).concat({
     Name: "",
-    Cost: { Cent: 10000 as Int, Currency: Currency.Euros },
+    Cost: { Cent: 10000 as Int, Currency: props.config.Currency },
   });
   update();
 }
@@ -508,7 +506,7 @@ function deleteActivity(i: number) {
 function addExternalHost() {
   inner.value.ExternalHost = (inner.value.ExternalHost || []).concat({
     Name: "",
-    Cost: { Cent: 10000 as Int, Currency: Currency.Euros },
+    Cost: { Cent: 10000 as Int, Currency: props.config.Currency },
   });
   update();
 }

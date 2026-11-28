@@ -83,15 +83,15 @@ func (ld *comptaLoader) resolveBudget(origin ca.ComptaBudget, config ca.ComptaCo
 	if out.HasSmallTeamFactor {
 		percent = config.SmallMealMajoration
 	}
-	out.FoodInscrits = ds.Montant{Cent: foodInscrits, Currency: ds.Euros}
-	out.FoodEquipiers = ds.Montant{Cent: foodEquipiers, Currency: ds.Euros}
-	out.FoodTotal = ds.Montant{Cent: (foodInscrits + foodEquipiers) * (100 + percent) / 100, Currency: ds.Euros}
+	out.FoodInscrits = ds.Montant{Cent: foodInscrits, Currency: ld.currency}
+	out.FoodEquipiers = ds.Montant{Cent: foodEquipiers, Currency: ld.currency}
+	out.FoodTotal = ds.Montant{Cent: (foodInscrits + foodEquipiers) * (100 + percent) / 100, Currency: ld.currency}
 
 	atMDR := ld.atMDR()
 	if atMDR {
 		out.ChauffageMDR, out.EntretienMDR = ld.budgetFraisMDR(config, out.Inscrits+out.Equipiers)
 		// host cost is only MDR
-		out.HostTotal = ds.Montant{Cent: out.ChauffageMDR.Cent + out.EntretienMDR.Cent, Currency: ds.Euros}
+		out.HostTotal = ds.Montant{Cent: out.ChauffageMDR.Cent + out.EntretienMDR.Cent, Currency: ld.currency}
 	} else {
 		// host cost is computed with user provided data
 		out.HostTotal = resolveCostList(ld.taux, origin.ExternalHost)
@@ -99,7 +99,7 @@ func (ld *comptaLoader) resolveBudget(origin ca.ComptaBudget, config ca.ComptaCo
 
 	var materielMDR ds.Montant
 	if atMDR {
-		materielMDR = ds.Montant{Cent: config.MaterielMDR * out.Inscrits * out.Duree, Currency: ds.Euros}
+		materielMDR = ds.Montant{Cent: config.MaterielMDR * out.Inscrits * out.Duree, Currency: ld.currency}
 	}
 	// total activities
 	activitiesTotal := ld.taux.Zero()
@@ -111,7 +111,7 @@ func (ld *comptaLoader) resolveBudget(origin ca.ComptaBudget, config ca.ComptaCo
 	transportTotal := ld.taux.Zero()
 	transportTotal.Add(origin.TeamTrips)
 	transportTotal.Add(origin.ExternalCarRent)
-	transportTotal.Add(origin.AssoCarKms.Resolve(config.AssoCars))
+	transportTotal.Add(origin.AssoCarKms.Resolve(config.AssoCars, ld.currency))
 
 	out.MaterielMDR = materielMDR
 	out.ActivitiesTotal = activitiesTotal.Montant
@@ -150,7 +150,7 @@ func resolveMealsCount(startMeal, endMeal ca.Meal, duree, startOffset, endOffset
 	return out
 }
 
-// in € cents
+// in cents of the asso-wide compta currency
 func resolveMealsCost(mc ca.MealsCosts, people int, meals mealsCount) Cent {
 	var total Cent
 	for i, cost := range mc {
@@ -168,6 +168,13 @@ func resolveCostList(taux ds.Taux, costs []ca.NamedCost) ds.Montant {
 	return out.Montant
 }
 
+// ComptaConfigOut exposes a stored configuration together with the
+// association-wide currency used to interpret its costs.
+type ComptaConfigOut struct {
+	ca.ComptaConfig
+	Currency ds.Currency
+}
+
 // API
 
 func (ct *Controller) GetComptaConfigs(c echo.Context) error {
@@ -181,7 +188,11 @@ func (ct *Controller) GetComptaConfigs(c echo.Context) error {
 	if err != nil {
 		return utils.SQLError(err)
 	}
-	out := configs.Sorted()
+	sorted := configs.Sorted()
+	out := make([]ComptaConfigOut, len(sorted))
+	for i, config := range sorted {
+		out[i] = ComptaConfigOut{ComptaConfig: config, Currency: ct.asso.ComptaCurrency}
+	}
 
 	return c.JSON(200, out)
 }
@@ -198,7 +209,7 @@ func (ct *Controller) CreateComptaConfig(c echo.Context) error {
 		return utils.SQLError(err)
 	}
 
-	return c.JSON(200, out)
+	return c.JSON(200, ComptaConfigOut{ComptaConfig: out, Currency: ct.asso.ComptaCurrency})
 }
 
 func (ct *Controller) createConfig() (ca.ComptaConfig, error) {
@@ -330,7 +341,7 @@ func (ct *Controller) GetEstimatedBudget(c echo.Context) error {
 type EstimatedBudget struct {
 	IsValid bool
 	Origin  ca.ComptaBudget
-	Config  ca.ComptaConfig
+	Config  ComptaConfigOut
 
 	Simulated ResolvedBudget
 	Real      ResolvedBudget
@@ -341,7 +352,7 @@ func (ct *Controller) loadEstimatedBudget(idCompta ca.IdComptaCamp) (EstimatedBu
 	if err != nil {
 		return EstimatedBudget{}, utils.SQLError(err)
 	}
-	ld, err := newComptaLoader(ct.db, compta)
+	ld, err := newComptaLoader(ct.db, compta, ct.asso.ComptaCurrency)
 	if err != nil {
 		return EstimatedBudget{}, err
 	}
@@ -353,7 +364,7 @@ func (ct *Controller) loadEstimatedBudget(idCompta ca.IdComptaCamp) (EstimatedBu
 	return EstimatedBudget{
 		IsValid:   true,
 		Origin:    ld.budget,
-		Config:    ld.config,
+		Config:    ComptaConfigOut{ComptaConfig: ld.config, Currency: ct.asso.ComptaCurrency},
 		Simulated: ld.resolveBudget(ld.budget, ld.config, true),
 		Real:      ld.resolveBudget(ld.budget, ld.config, false),
 	}, nil

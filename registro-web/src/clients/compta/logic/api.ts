@@ -108,6 +108,19 @@ export interface CampSummary {
   DepenseJourneeInscrit: Montant;
   DepenseGraph: DepenseGraph;
 }
+// registro/controllers/compta.ComptaConfigOut
+export interface ComptaConfigOut {
+  Id: IdComptaConfig;
+  Year: Int;
+  MealsCost: MealsCosts;
+  SmallMealThreshold: Int;
+  SmallMealMajoration: Int;
+  AssoCars: CarsCosts;
+  ChauffageMDR: Int;
+  EntretienMDR: Int;
+  MaterielMDR: Int;
+  Currency: Currency;
+}
 // registro/controllers/compta.ComptaExt
 export interface ComptaExt {
   Id: IdComptaCamp;
@@ -132,8 +145,9 @@ export interface DepenseGraph {
 // registro/controllers/compta.EstimatedBudget
 export interface EstimatedBudget {
   IsValid: boolean;
+  Currency: Currency;
   Origin: ComptaBudget;
-  Config: ComptaConfig;
+  Config: ComptaConfigOut;
   Simulated: ResolvedBudget;
   Real: ResolvedBudget;
 }
@@ -705,7 +719,7 @@ export abstract class AbstractAPI {
     const fullUrl = this.baseURL + "/api/v1/compta/configs";
     this.startRequest();
     try {
-      const rep: AxiosResponse<ComptaConfig[] | null> = await Axios.get(
+      const rep: AxiosResponse<ComptaConfigOut[] | null> = await Axios.get(
         fullUrl,
         { headers: this.getHeaders() },
       );
@@ -720,9 +734,11 @@ export abstract class AbstractAPI {
     const fullUrl = this.baseURL + "/api/v1/compta/configs";
     this.startRequest();
     try {
-      const rep: AxiosResponse<ComptaConfig> = await Axios.put(fullUrl, null, {
-        headers: this.getHeaders(),
-      });
+      const rep: AxiosResponse<ComptaConfigOut> = await Axios.put(
+        fullUrl,
+        null,
+        { headers: this.getHeaders() },
+      );
       return rep.data;
     } catch (error) {
       this.handleError(error);
@@ -946,14 +962,10 @@ export abstract class AbstractAPI {
     const fullUrl = this.baseURL + "/api/v1/compta/records/subrecord";
     this.startRequest();
     try {
-      const rep: AxiosResponse<RecordExt> = await Axios.put(
-        fullUrl,
-        null,
-        {
-          headers: this.getHeaders(),
-          params: { "id-record": String(params["id-record"]) },
-        },
-      );
+      const rep: AxiosResponse<RecordExt> = await Axios.put(fullUrl, null, {
+        headers: this.getHeaders(),
+        params: { "id-record": String(params["id-record"]) },
+      });
       return rep.data;
     } catch (error) {
       this.handleError(error);

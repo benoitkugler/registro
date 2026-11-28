@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	ca "registro/sql/compta"
+	ds "registro/sql/dossiers"
 	tu "registro/utils/testutils"
 )
 
@@ -70,9 +71,10 @@ func TestFraismdr_resolve(t *testing.T) {
 		AssoCars:     ca.CarsCosts{20, 10, 5},
 		EntretienMDR: 10,
 		MaterielMDR:  5,
-	}, nil, nil, 5, 20, 10, true)
+	}, nil, nil, 5, 20, 10, true, ds.FrancsSuisse)
 
 	tu.Assert(t, len(got.Bus) == 4)
+	tu.Assert(t, got.Bus[0].Tarif.Currency == ds.FrancsSuisse)
 	tu.Assert(t, got.TotalBus == 1000*20+2*1000*10+1000*5)
 	tu.Assert(t, got.Materiel.CostEntretien == 5*30*10)
 	tu.Assert(t, got.Materiel.CostMateriel == 5*20*5)
@@ -92,7 +94,7 @@ func TestFraismdr_resolve(t *testing.T) {
 		1: {Montants: ca.Montants{{Kind: ca.Travels, Cent: 100}, {Kind: ca.Alimentation, Cent: 200}}},
 		2: {Montants: ca.Montants{{Kind: ca.Carburant, Cent: 300}, {Kind: ca.Alimentation, Cent: 200}}},
 		3: {Montants: ca.Montants{{Kind: ca.Carburant, Cent: 300}, {Kind: ca.Alimentation, Cent: 200}}},
-	}, ca.ComptaRecordBuss{{IdSubrecord: 1}, {IdSubrecord: 2}}, 5, 20, 10, true)
+	}, ca.ComptaRecordBuss{{IdSubrecord: 1}, {IdSubrecord: 2}}, 5, 20, 10, true, ds.Euros)
 
 	tu.Assert(t, got.TotalBus == 1000*20+2*1000*10+1000*5-300)
 }

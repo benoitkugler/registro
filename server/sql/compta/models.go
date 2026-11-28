@@ -144,7 +144,7 @@ type ComptaConfig struct {
 
 	AssoCars CarsCosts
 
-	// ACVE only, in €
+	// ACVE only, in cents of the asso-wide compta currency
 
 	ChauffageMDR Cent // cost for one day at MDR
 	EntretienMDR Cent // cost for one day and one participant or equipier at MDR
