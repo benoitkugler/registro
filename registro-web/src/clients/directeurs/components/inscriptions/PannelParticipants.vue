@@ -57,12 +57,6 @@
             <v-divider thickness="1"></v-divider>
 
             <v-list-item
-              prepend-icon="mdi-pill"
-              title="Fiches sanitaires"
-              subtitle="Analyser le contenu des fiches sanitaires"
-              @click="showFichesSanitaires = true"
-            ></v-list-item>
-            <v-list-item
               prepend-icon="mdi-currency-eur"
               title="Suivi du règlement"
               @click="showReglements = true"
@@ -149,11 +143,6 @@
         </ParticipantRow>
       </div>
     </v-card-text>
-
-    <!-- fiches sanitaires -->
-    <v-dialog v-model="showFichesSanitaires">
-      <FichesSanitairesPannel></FichesSanitairesPannel>
-    </v-dialog>
 
     <!-- documents demandés -->
     <v-dialog v-model="showDocuments" max-width="1200px">
@@ -309,7 +298,6 @@ import {
   type ParticipantsOut,
 } from "../../logic/api";
 import { Formatters, Participants, Personnes } from "@/utils";
-import FichesSanitairesPannel from "./FichesSanitairesPannel.vue";
 import DocumentsPannel from "./DocumentsPannel.vue";
 import MessagesPannel from "./MessagesPannel.vue";
 import StatistiquesCard from "./StatistiquesCard.vue";
@@ -399,8 +387,6 @@ async function setParticipantGroupe(
   controller.showMessage("Groupe attribué avec succès.");
   loadGroupes();
 }
-
-const showFichesSanitaires = ref(false);
 
 const showDocuments = ref(false);
 

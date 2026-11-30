@@ -1,105 +1,55 @@
 <template>
   <v-card
     v-if="data != null"
-    title="Fiches sanitaires et vaccins"
-    max-width="1200px"
+    title="Analyser les fiches sanitaires"
+    max-width="1000px"
     class="mx-auto"
   >
-    <template #append>
-      <v-menu>
-        <template #activator="{ props: menuProps }">
-          <v-btn icon="mdi-download" v-bind="menuProps"></v-btn>
-        </template>
-        <v-list>
-          <v-list-item
-            title="Fiches sanitaires"
-            subtitle="Document unique au format .pdf (sans les vaccins)"
-          >
-          </v-list-item>
-          <!-- <v-list-item
-            title="Fiches et vaccins"
-            subtitle="Archive au format .zip"
-            :href="
-              endpoints.ParticipantsStreamFichesAndVaccins(controller.authToken)
-            "
-          >
-          </v-list-item> -->
-        </v-list>
-      </v-menu>
-    </template>
     <v-card-text>
       <v-table>
+        <tr>
+          <th class="text-left">Participant</th>
+          <th>Statut de la fiche</th>
+          <th>Difficultés de santé</th>
+          <th>Allergies alimentaires</th>
+          <th>Traitement médical</th>
+        </tr>
         <tr v-for="participant in data" :title="participant.Personne">
           <td class="py-2">{{ participant.Personne }}</td>
           <td class="px-2 text-center">
-            <v-chip size="small" :color="color(participant)"
+            <v-chip
+              size="small"
+              :color="color(participant)"
+              :prepend-icon="
+                participant.State == FichesanitaireState.NoFiche
+                  ? undefined
+                  : 'mdi-download'
+              "
+              @click="
+                participant.State == FichesanitaireState.NoFiche
+                  ? null
+                  : downloadOneFiche(participant.IdParticipant)
+              "
               >{{ FichesanitaireStateLabels[participant.State] }}
             </v-chip>
           </td>
-          <td class="px-2">
-            <v-chip
-              size="small"
-              v-if="participant.Fiche.DifficultesSante"
-              prepend-icon="mdi-alert"
-            >
-              Santé
-            </v-chip>
+          <td class="px-2 text-center">
+            <FicheSanitaireFieldChip
+              :state="participant.State"
+              :value="participant.Fiche.DifficultesSante"
+            ></FicheSanitaireFieldChip>
           </td>
-          <td class="px-2">
-            <v-chip
-              size="small"
-              v-if="participant.Fiche.TraitementMedical"
-              prepend-icon="mdi-alert"
-            >
-              Traitement
-            </v-chip>
+          <td class="px-2 text-center">
+            <FicheSanitaireFieldChip
+              :state="participant.State"
+              :value="participant.Fiche.AllergiesAlimentaires"
+            ></FicheSanitaireFieldChip>
           </td>
-          <td class="px-2">
-            <v-chip
-              size="small"
-              v-if="participant.Fiche.AllergiesAlimentaires"
-              prepend-icon="mdi-alert"
-            >
-              Allergie alimentaire
-            </v-chip>
-            <!-- <v-menu v-if="allergies(participant.Fiche) != null">
-              <template #activator="{ props: menuProps }">
-                <v-chip v-bind="menuProps" prepend-icon="mdi-alert">
-                  {{ allergies(participant.Fiche) }}
-                </v-chip>
-              </template>
-              <v-card subtitle="Allergies et conduite à tenir">
-                <v-card-text>
-                  <div v-if="participant.Fiche.Allergies.Autres" class="mb-2">
-                    {{ participant.Fiche.Allergies.Autres }}
-                  </div>
-                  <div>
-                    {{ participant.Fiche.Allergies.ConduiteATenir }}
-                  </div>
-                </v-card-text>
-              </v-card>
-            </v-menu> -->
-          </td>
-          <td class="px-2">
-            <v-menu>
-              <template #activator="{ props: menuProps }">
-                <v-btn
-                  v-bind="menuProps"
-                  icon="mdi-dots-vertical"
-                  size="x-small"
-                ></v-btn>
-              </template>
-              <v-list>
-                <v-list-item
-                  title="Fiche sanitaire"
-                  subtitle="Télécharger au format .pdf"
-                  prepend-icon="mdi-download"
-                  @click="downloadOneFiche(participant.IdParticipant)"
-                  :disabled="participant.State == FichesanitaireState.NoFiche"
-                ></v-list-item>
-                <v-divider thickness="1"></v-divider>
-              </v-list>
-            </v-menu>
+          <td class="px-2 text-center">
+            <FicheSanitaireFieldChip
+              :state="participant.State"
+              :value="participant.Fiche.TraitementMedical"
+            ></FicheSanitaireFieldChip>
           </td>
         </tr>
       </v-table>
@@ -114,12 +64,12 @@ import { controller } from "../../logic/logic";
 import {
   FichesanitaireState,
   FichesanitaireStateLabels,
-  type Fichesanitaire,
   type FicheSanitaireExt,
   type IdParticipant,
   type PublicFile,
 } from "../../logic/api";
-import { saveBlobAsFile } from "@/utils";
+import { Formatters, saveBlobAsFile } from "@/utils";
+import FicheSanitaireFieldChip from "./FicheSanitaireFieldChip.vue";
 
 const props = defineProps<{}>();
 
@@ -133,34 +83,8 @@ async function loadFiches() {
 }
 
 function color(f: FicheSanitaireExt) {
-  switch (f.State) {
-    case FichesanitaireState.NoFiche:
-      return "red";
-    case FichesanitaireState.Outdated:
-      return "orange";
-    case FichesanitaireState.UpToDate:
-      return "green";
-  }
+  return Formatters.colorFichesanitaireState(f.State);
 }
-
-function vaccinsLabel(l: PublicFile[] | null) {
-  if (!l?.length) {
-    return "Pas de vaccins";
-  } else if (l.length == 1) {
-    return "1 vaccin";
-  } else {
-    return `${l.length} vaccins`;
-  }
-}
-
-// function allergies(fiche: Fichesanitaire): string | null {
-//   const chunks: string[] = [];
-//   if (fiche.Allergies.Alimentaires) chunks.push("alimentaires");
-//   if (fiche.Allergies.Asthme) chunks.push("asthme");
-//   if (fiche.Allergies.Medicamenteuses) chunks.push("médicamenteuses");
-//   if (fiche.Allergies.Autres) chunks.push("autres");
-//   return chunks.length ? `Allergies : ${chunks.join(", ")}` : null;
-// }
 
 async function downloadOneFiche(idParticipant: IdParticipant) {
   const res = await controller.ParticipantsDownloadFicheSanitaire({

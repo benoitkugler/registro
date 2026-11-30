@@ -4,6 +4,11 @@
     title="Documents"
     subtitle="Documents déposés via l'espace de suivi, à télécharger"
   >
+    <!-- fiches sanitaires -->
+    <v-dialog v-model="showFichesSanitaires">
+      <FichesSanitairesPannel></FichesSanitairesPannel>
+    </v-dialog>
+
     <template #append>
       <v-row no-gutters>
         <v-col>
@@ -16,6 +21,14 @@
             :items="reviewFilterItems"
             style="width: 200px"
           ></v-select>
+        </v-col>
+
+        <v-divider vertical thickness="1" class="mx-2"></v-divider>
+
+        <v-col cols="auto" align-self="center">
+          <v-btn prepend-icon="mdi-pill" @click="showFichesSanitaires = true">
+            Fiches sanitaires
+          </v-btn>
         </v-col>
 
         <v-divider vertical thickness="1" class="mx-2"></v-divider>
@@ -325,6 +338,7 @@ import { Formatters, saveBlobAsFile } from "@/utils";
 import FileCardReadonly from "@/components/files/FileCardReadonly.vue";
 import DocumentReviewControls from "./DocumentReviewControls.vue";
 import type { Value } from "sass";
+import FichesSanitairesPannel from "./FichesSanitairesPannel.vue";
 
 const props = defineProps<{}>();
 
@@ -495,4 +509,6 @@ async function relanceDocumentsMany() {
   if (res === undefined) return;
   controller.showMessage(`Messages de relance envoyés avec succès.`);
 }
+
+const showFichesSanitaires = ref(false);
 </script>
