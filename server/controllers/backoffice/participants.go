@@ -199,11 +199,84 @@ func (ct *Controller) ParticipantsDelete(c echo.Context) error {
 	if err != nil {
 		return err
 	}
-	err = ct.deleteParticipant(id)
+	notifyDirecteur := utils.QueryParamBool(c, "notifyDirecteur")
+	err = ct.deleteParticipantAndNotify(c.Request().Host, id, notifyDirecteur)
 	if err != nil {
 		return err
 	}
 	return c.NoContent(200)
+}
+
+type suppressionNotification struct {
+	directeur   pr.Personne
+	participant string
+	camp        string
+	url         string
+}
+
+func (ct *Controller) shouldSendDeleteNotif(host string, id cps.IdParticipant, notifyDirecteur bool) (suppressionNotification, bool, error) {
+	if !notifyDirecteur {
+		return suppressionNotification{}, false, nil
+	}
+
+	participant, err := cps.SelectParticipant(ct.db, id)
+	if err != nil {
+		return suppressionNotification{}, false, utils.SQLError(err)
+	}
+	if participant.Statut != cps.Inscrit {
+		return suppressionNotification{}, false, nil
+	}
+
+	personne, err := pr.SelectPersonne(ct.db, participant.IdPersonne)
+	if err != nil {
+		return suppressionNotification{}, false, utils.SQLError(err)
+	}
+	directeurs, err := logic.LoadDirecteurs(ct.db, []cps.IdCamp{participant.IdCamp})
+	if err != nil {
+		return suppressionNotification{}, false, err
+	}
+	camp, err := cps.LoadCamp(ct.db, participant.IdCamp)
+	if err != nil {
+		return suppressionNotification{}, false, utils.SQLError(err)
+	}
+	if directeur, ok := directeurs[participant.IdCamp]; ok && directeur.Mail != "" {
+		return suppressionNotification{
+			directeur:   directeur,
+			participant: personne.PrenomNOM(),
+			camp:        camp.Camp.Label(),
+			url:         utils.BuildUrl(host, "/directeurs"),
+		}, true, nil
+	}
+	return suppressionNotification{}, false, nil
+}
+
+// deleteParticipantAndNotify supprime le participant et, si demandé,
+// prévient le directeur du séjour. Seuls les participants Inscrit peuvent
+// donner lieu à une notification ; sans directeur, la suppression continue
+// sans mail.
+func (ct *Controller) deleteParticipantAndNotify(host string, id cps.IdParticipant, notifyDirecteur bool) error {
+	notif, sendNotif, err := ct.shouldSendDeleteNotif(host, id, notifyDirecteur)
+	if err != nil {
+		return err
+	}
+
+	if err := ct.deleteParticipant(id); err != nil {
+		return err
+	}
+
+	if sendNotif {
+		html, err := mails.NotifieSuppressionParticipant(ct.asso, notif.directeur.Identite,
+			notif.camp, notif.participant, notif.url)
+		if err != nil {
+			return err
+		}
+		err = mails.NewMailer(ct.smtp, ct.asso.MailsSettings).SendMail(notif.directeur.Mail, "Suppression d'un participant", html, nil, nil)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func (ct *Controller) deleteParticipant(id cps.IdParticipant) error {

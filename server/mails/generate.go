@@ -32,6 +32,7 @@ var (
 	notifiePlaceLibereeT        *template.Template
 	confirmationInscriptionT    *template.Template
 	notifieModificationOptionsT *template.Template
+	notifieSuppressionT         *template.Template
 	transfertFicheSanitaireT    *template.Template
 	relanceDocumentsT           *template.Template
 	renvoieEspacePersoURLT      *template.Template
@@ -57,6 +58,7 @@ func init() {
 	notifiePlaceLibereeT = parseTemplate("templates/notifiePlaceLiberee.html")
 	confirmationInscriptionT = parseTemplate("templates/confirmationInscription.html")
 	notifieModificationOptionsT = parseTemplate("templates/notifieModificationOptions.html")
+	notifieSuppressionT = parseTemplate("templates/notifieSuppression.html")
 	transfertFicheSanitaireT = parseTemplate("templates/transfertFicheSanitaire.html")
 	relanceDocumentsT = parseTemplate("templates/relanceDocuments.html")
 	renvoieEspacePersoURLT = parseTemplate("templates/renvoieEspacePersoURL.html")
@@ -444,6 +446,28 @@ func NotifieModificationOptions(cfg config.Asso, directeur pr.Identite, camp str
 		urlDirecteur,
 	}
 	return render(notifieModificationOptionsT, args)
+}
+
+// NotifieSuppressionParticipant prévient le directeur qu'un participant inscrit
+// a été supprimé du séjour.
+func NotifieSuppressionParticipant(cfg config.Asso, directeur pr.Identite, camp string, participant string, urlDirecteur string) (string, error) {
+	args := struct {
+		champsCommuns
+		Camp        string
+		Participant string
+		URL         string
+	}{
+		champsCommuns{
+			Title:       "Suppression d'un participant",
+			Salutations: (Contact{Prenom: directeur.FPrenom(), Sexe: directeur.Sexe}).Salutations(),
+			Asso:        cfg,
+			Signature:   mailAutoSignature,
+		},
+		camp,
+		participant,
+		urlDirecteur,
+	}
+	return render(notifieSuppressionT, args)
 }
 
 // organisme est vide pour les dons particulier

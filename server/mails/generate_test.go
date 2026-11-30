@@ -110,6 +110,19 @@ func TestNotifieModificationOptions(t *testing.T) {
 	tu.Write(t, "NotifieModificationOptions_2.html", []byte(html))
 }
 
+func TestNotifieSuppressionParticipant(t *testing.T) {
+	cfg, _ := loadEnv(t)
+
+	html, err := NotifieSuppressionParticipant(cfg,
+		pr.Identite{Prenom: "Claudie", Sexe: pr.Woman}, fmt.Sprintf("C3 - %d", time.Now().Year()),
+		"Vincent Dupont", "http://test.fr/directeurs")
+	tu.AssertNoErr(t, err)
+
+	tu.Assert(t, strings.Contains(html, "Vincent Dupont"))
+	tu.Assert(t, strings.Contains(html, "Chère Claudie"))
+	tu.Write(t, "NotifieSuppressionParticipant.html", []byte(html))
+}
+
 func TestNotificationDon(t *testing.T) {
 	cfg, _ := loadEnv(t)
 

@@ -1516,13 +1516,19 @@ export abstract class AbstractAPI {
   }
 
   /** ParticipantsDelete performs the request and handles the error */
-  async ParticipantsDelete(params: { id: IdParticipant }) {
+  async ParticipantsDelete(params: {
+    id: IdParticipant;
+    notifyDirecteur: boolean;
+  }) {
     const fullUrl = this.baseURL + "/api/v1/backoffice/participants";
     this.startRequest();
     try {
       await Axios.delete(fullUrl, {
         headers: this.getHeaders(),
-        params: { id: String(params["id"]) },
+        params: {
+          id: String(params["id"]),
+          notifyDirecteur: params["notifyDirecteur"] ? "ok" : "",
+        },
       });
       return true;
     } catch (error) {

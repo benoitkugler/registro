@@ -1,6 +1,7 @@
 package backoffice
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -150,4 +151,73 @@ func TestController_participants(t *testing.T) {
 		_, err = pr.SelectPersonne(db, pe1.Id)
 		tu.AssertErr(t, err) // deleted
 	})
+}
+
+func TestController_shouldSendDeleteNotif(t *testing.T) {
+	db := tu.NewTestDB(t, "../../migrations/create_1_tables.sql",
+		"../../migrations/create_2_json_funcs.sql", "../../migrations/create_3_constraints.sql",
+		"../../migrations/init.sql")
+	defer db.Remove()
+
+	ct := Controller{db: db.DB}
+
+	camp, err := cps.Camp{IdTaux: 1, Places: 20, AgeMin: 6, AgeMax: 12}.Insert(db)
+	tu.AssertNoErr(t, err)
+
+	directeur, err := pr.Personne{Identite: pr.Identite{
+		Nom: "Dupont", Prenom: "Claire", Sexe: pr.Woman, Mail: "directeur@example.fr",
+		DateNaissance: shared.Date(time.Now()),
+	}}.Insert(db)
+	tu.AssertNoErr(t, err)
+	dirEq, err := cps.Equipier{IdCamp: camp.Id, IdPersonne: directeur.Id, Roles: cps.Roles{cps.Direction}}.Insert(db)
+	tu.AssertNoErr(t, err)
+
+	createParticipant := func(prenom string, statut cps.StatutParticipant) cps.IdParticipant {
+		t.Helper()
+		personne, err := pr.Personne{Identite: pr.Identite{
+			Nom: "Martin", Prenom: prenom, DateNaissance: shared.Date(time.Now()),
+		}}.Insert(db)
+		tu.AssertNoErr(t, err)
+		dossier, err := ds.Dossier{IdResponsable: personne.Id, IdTaux: 1, MomentInscription: time.Now()}.Insert(db)
+		tu.AssertNoErr(t, err)
+		part, err := ct.createParticipant(ParticipantsCreateIn{
+			IdDossier: dossier.Id, IdCamp: camp.Id, IdPersonne: personne.Id,
+		})
+		tu.AssertNoErr(t, err)
+		part.Participant.Statut = statut
+		_, err = part.Participant.Update(db)
+		tu.AssertNoErr(t, err)
+		return part.Participant.Id
+	}
+
+	// un participant non Inscrit ne déclenche pas de notification
+	id := createParticipant("Lucas", cps.AStatuer)
+	_, send, err := ct.shouldSendDeleteNotif("test.local", id, true)
+	tu.AssertNoErr(t, err)
+	tu.Assert(t, !send)
+
+	// sans demande explicite, aucune notification
+	id = createParticipant("Lucie", cps.Inscrit)
+	_, send, err = ct.shouldSendDeleteNotif("test.local", id, false)
+	tu.AssertNoErr(t, err)
+	tu.Assert(t, !send)
+
+	// un participant Inscrit notifie le directeur
+	id = createParticipant("Lucas", cps.Inscrit)
+	notif, send, err := ct.shouldSendDeleteNotif("test.local", id, true)
+	tu.AssertNoErr(t, err)
+	tu.Assert(t, send)
+	tu.Assert(t, notif.directeur.Mail == "directeur@example.fr")
+	tu.Assert(t, strings.Contains(notif.participant, "Lucas"))
+	tu.Assert(t, strings.Contains(notif.participant, "MARTIN"))
+	tu.Assert(t, notif.camp != "")
+	tu.Assert(t, notif.url == "https://test.local/directeurs")
+
+	// sans directeur, aucune notification
+	_, err = cps.DeleteEquipierById(db, dirEq.Id)
+	tu.AssertNoErr(t, err)
+	id = createParticipant("Camille", cps.Inscrit)
+	_, send, err = ct.shouldSendDeleteNotif("test.local", id, true)
+	tu.AssertNoErr(t, err)
+	tu.Assert(t, !send)
 }

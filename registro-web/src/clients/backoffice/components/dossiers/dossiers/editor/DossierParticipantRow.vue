@@ -145,26 +145,15 @@
     </v-col>
 
     <!-- suppression participant -->
-    <v-dialog v-model="showConfirmeDelete" max-width="600px">
-      <v-card title="Supprimer le participant">
-        <v-card-text>
-          Confirmez-vous la suppression de ce participant ? <br />
-
-          Attention, cette opération est irréversible.
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="red"
-            @click="
-              emit('delete');
-              showConfirmeDelete = false;
-            "
-            >Supprimer</v-btn
-          >
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <DeleteParticipantDialog
+      v-model="showConfirmeDelete"
+      :participant="props.participant"
+      :camp="props.participant.Camp"
+      @delete="
+        (notifyDirecteur) =>
+          emit('delete', props.participant.Participant.Id, notifyDirecteur)
+      "
+    ></DeleteParticipantDialog>
 
     <!-- liste des structures  -->
     <v-dialog v-model="showStructureaides" max-width="650px">
@@ -288,6 +277,7 @@ import RemisesChip from "./RemisesChip.vue";
 import AideEditCard from "./AideEditCard.vue";
 import { goToParticipant } from "@/clients/backoffice/plugins/router";
 import StructuresPannel from "../StructuresPannel.vue";
+import DeleteParticipantDialog from "../../../DeleteParticipantDialog.vue";
 
 const props = defineProps<{
   participant: PublicParticipantCamp;
@@ -303,7 +293,7 @@ const structures = defineModel<NonNullable<Structureaides>>("structures", {
 
 const emit = defineEmits<{
   (e: "update", participant: Participant): void;
-  (e: "delete"): void;
+  (e: "delete", id: IdParticipant, notifyDirecteur: boolean): void;
   (e: "createAide", args: AidesCreateIn): void;
   (e: "updateAide", aide: Aide): void;
   (e: "deleteAide", id: IdAide): void;

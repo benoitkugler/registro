@@ -200,7 +200,9 @@
         @updateDossier="(v) => emit('updateDossier', v)"
         @createParticipant="(v) => emit('createParticipant', v)"
         @updateParticipant="(v) => emit('updateParticipant', v)"
-        @deleteParticipant="(v) => emit('deleteParticipant', v)"
+        @deleteParticipant="
+          (id, notifyDirecteur) => emit('deleteParticipant', id, notifyDirecteur)
+        "
         @expandParticipant="(v) => emit('expandParticipant', v)"
         @createAide="(v) => emit('createAide', v)"
         @updateAide="(v) => emit('updateAide', v)"
@@ -443,7 +445,7 @@ const emit = defineEmits<{
   // participants
   (e: "createParticipant", participant: ParticipantsCreateIn): void;
   (e: "updateParticipant", participant: Participant): void;
-  (e: "deleteParticipant", id: IdParticipant): void;
+  (e: "deleteParticipant", id: IdParticipant, notifyDirecteur: boolean): void;
   (e: "expandParticipant", participant: Participant): void;
   // aides
   (e: "createAide", args: AidesCreateIn): void;

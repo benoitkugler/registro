@@ -280,7 +280,7 @@ async function deleteInsc(insc: InscriptionExt) {
 }
 
 async function deleteParticipant(idDossier: IdDossier, id: IdParticipant) {
-  const res = await controller.ParticipantsDelete({ id });
+  const res = await controller.ParticipantsDelete({ id, notifyDirecteur: false });
   if (res === undefined) return;
 
   controller.showMessage("Participant supprimé avec succès.");

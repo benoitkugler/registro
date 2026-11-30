@@ -155,26 +155,14 @@
     </v-dialog>
 
     <!-- delete participant -->
-    <v-dialog
+    <DeleteParticipantDialog
       v-if="toDelete != null"
       :model-value="toDelete != null"
       @update:model-value="toDelete = null"
-      max-width="600px"
-    >
-      <v-card title="Supprimer le participant">
-        <v-card-text>
-          Confirmez-vous la suppression du participant
-          <b>{{ Personnes.label(toDelete.Personne) }}</b> ? <br />
-          <br />
-
-          Attention, cette opération est irréversible.
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn color="red" @click="deleteParticipant">Supprimer</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+      :participant="toDelete"
+      :camp="data.Camp.Camp"
+      @delete="deleteParticipant"
+    ></DeleteParticipantDialog>
 
     <!-- move participant -->
     <v-dialog
@@ -262,6 +250,7 @@ import {
   goToPersonne,
 } from "../../plugins/router";
 import ParticipantEdit from "./ParticipantEdit.vue";
+import DeleteParticipantDialog from "../DeleteParticipantDialog.vue";
 
 const props = defineProps<{
   id: IdCamp;
@@ -335,11 +324,10 @@ async function updateParticipant(p: Participant) {
 }
 
 const toDelete = ref<ParticipantExt | null>(null);
-async function deleteParticipant() {
+async function deleteParticipant(notifyDirecteur: boolean) {
   if (toDelete.value == null || data.value == null) return;
   const id = toDelete.value.Participant.Id;
-  const res = await controller.ParticipantsDelete({ id });
-  toDelete.value = null;
+  const res = await controller.ParticipantsDelete({ id, notifyDirecteur });
   if (res === undefined) return;
   controller.showMessage("Participant supprimé avec succès.");
   data.value.Participants = (data.value.Participants || []).filter(

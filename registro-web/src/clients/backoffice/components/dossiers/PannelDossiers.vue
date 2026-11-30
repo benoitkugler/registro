@@ -321,8 +321,8 @@ async function updateParticipant(participant: Participant) {
   ensureDossier();
 }
 
-async function deleteParticipant(id: IdParticipant) {
-  const res = await controller.ParticipantsDelete({ id });
+async function deleteParticipant(id: IdParticipant, notifyDirecteur: boolean) {
+  const res = await controller.ParticipantsDelete({ id, notifyDirecteur });
   if (res === undefined) return;
 
   controller.showMessage("Participant supprimé avec succès.");

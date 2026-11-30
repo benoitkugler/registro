@@ -247,6 +247,18 @@ export namespace Camps {
   export function dateFin(camp: Camp): Date_ {
     return addDays(camp.DateDebut, (camp.Duree - 1) as Int);
   }
+  /** Vrai si le séjour commence avant maintenant + `days` jours. */
+  export function startBefore(
+    camp: Camp,
+    days: number,
+    now: Date = new Date(),
+  ) {
+    if (isDateZero(camp.DateDebut)) return false;
+    const debut = new Date(camp.DateDebut).valueOf();
+    if (isNaN(debut)) return false;
+    const limite = now.valueOf() + days * 24 * 60 * 60 * 1000;
+    return debut < limite;
+  }
   export function label(camp: Camp) {
     return `${camp.Nom} - ${year(camp)}`;
   }
@@ -467,7 +479,9 @@ export namespace Formatters {
     }
   }
 
-  export function quotientFamilialDetection(status: QuotientFamilialDetectionStatus) {
+  export function quotientFamilialDetection(
+    status: QuotientFamilialDetectionStatus,
+  ) {
     switch (status) {
       case QuotientFamilialDetectionStatus.QFDetectionSuccess:
         return { color: "green", icon: "mdi-check" };
