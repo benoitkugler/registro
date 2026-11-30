@@ -14,3 +14,10 @@
 - Running the client/web tests (`bun test`, `npm test`, or `vitest run` in
   `registro-web/`) is fine — no restriction there. Always run frontend tests
   with the environment variable `DEV=true` (e.g. `DEV=true bun test`).
+
+# Web static bundles
+
+- Never rebuild or update the web static bundles as part of code changes. Do
+  not run `registro-web/build.sh`, `vite build`, or copy build output into
+  `server/static/...`, even after changing frontend source. Only rebuild if the
+  user explicitly asks for it.
