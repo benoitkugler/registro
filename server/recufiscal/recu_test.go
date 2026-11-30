@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"registro/config"
 	"registro/generators/pdfcreator"
 	"registro/sql/dons"
 	ds "registro/sql/dossiers"
@@ -151,7 +152,16 @@ func TestGenerate(t *testing.T) {
 }
 
 func BenchmarkExportRecus(b *testing.B) {
-	db, err := tu.SampleDBACVE.ConnectPostgres()
+	// SampleDBACVE is a test DB manually setup
+	SampleDBACVE := config.DB{
+		Host:     "localhost",
+		User:     "benoit",
+		Password: "dummy",
+		Name:     "test",
+		Port:     5432,
+	}
+
+	db, err := SampleDBACVE.ConnectPostgres()
 	tu.AssertNoErr(b, err)
 	defer db.Close()
 

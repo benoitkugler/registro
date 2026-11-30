@@ -11,8 +11,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"registro/config"
 )
 
 func getUserName() string {
@@ -72,14 +70,10 @@ func NewTestDB(t *testing.T, generateSQLFile ...string) TestDB {
 		runCmd(exec.Command("bash", "-c", fmt.Sprintf("psql %s < %s", name, fileA)))
 	}
 
-	creds := config.DB{
-		Name:     name,
-		Host:     "localhost",
-		User:     getUserName(),
-		Password: userPassword,
-		Port:     5432,
-	}
-	db, err := creds.ConnectPostgres()
+	// we cannot use config.DB type because of import cycles
+	connStr := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s",
+		"localhost", 5432, getUserName(), userPassword, name)
+	db, err := sql.Open("postgres", connStr)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,13 +94,4 @@ func (db TestDB) Remove() {
 	}
 
 	runCmd(exec.Command("dropdb", "--if-exists", "--force", "--username="+getUserName(), db.name))
-}
-
-// SampleDBACVE is a test DB manually setup
-var SampleDBACVE = config.DB{
-	Host:     "localhost",
-	User:     "benoit",
-	Password: "dummy",
-	Name:     "test",
-	Port:     5432,
 }
