@@ -121,6 +121,68 @@ func TestListeParticipants(t *testing.T) {
 	tu.Write(t, "ListeParticipantsCamp_2.xlsx", content)
 }
 
+func TestListeParticipantsCampOptionJour(t *testing.T) {
+	camp := cps.Camp{
+		DateDebut:  shared.NewDate(2026, time.August, 3),
+		Duree:      4,
+		OptionPrix: cps.OptionPrixCamp{Active: cps.PrixJour},
+	}
+	personne := pr.Personne{Identite: pr.Identite{
+		Nom: "Dupont", Prenom: "Jean",
+		DateNaissance: shared.NewDate(2000, time.August, 5),
+	}}
+	participants := []cps.ParticipantPersonne{
+		{Participant: cps.Participant{Id: 1, IdDossier: 1}, Personne: personne}, // présent tout le séjour
+		{Participant: cps.Participant{
+			Id: 2, IdDossier: 1,
+			OptionPrix: cps.OptionPrixParticipant{Jour: cps.JoursPresence{1, 3}},
+		}, Personne: personne},
+		{Participant: cps.Participant{
+			Id: 3, IdDossier: 1,
+			OptionPrix: cps.OptionPrixParticipant{Jour: cps.JoursPresence{0}},
+		}, Personne: personne},
+	}
+	dossiers := logic.Dossiers{Dossiers: ds.Dossiers{
+		1: {MomentInscription: time.Now()},
+	}}
+
+	content, err := ListeParticipantsCamp(camp, participants, dossiers, nil, nil, nil, false)
+	tu.AssertNoErr(t, err)
+	tu.Write(t, "ListeParticipantsCamp_Jours_Presence.xlsx", content)
+
+	book, err := excelize.OpenReader(bytes.NewReader(content))
+	tu.AssertNoErr(t, err)
+	defer book.Close()
+
+	rows, err := book.GetRows("Sheet1")
+	tu.AssertNoErr(t, err)
+	tu.Assert(t, len(rows) == 6) // section, en-têtes, 3 participants, total
+
+	// les colonnes de présence suivent les champs du participant
+	tu.Assert(t, rows[1][8] == "Lun 3" && rows[1][9] == "Mar 4" && rows[1][10] == "Mer 5" && rows[1][11] == "Jeu 6")
+	tu.Assert(t, rows[1][12] == "Responsable")
+
+	// 1 = présent, 0 = absent
+	tu.Assert(t, rows[2][8] == "1" && rows[2][9] == "1" && rows[2][10] == "1" && rows[2][11] == "1")
+	tu.Assert(t, rows[3][8] == "0" && rows[3][9] == "1" && rows[3][10] == "0" && rows[3][11] == "1")
+	tu.Assert(t, rows[4][8] == "1" && rows[4][9] == "0" && rows[4][10] == "0" && rows[4][11] == "0")
+
+	// dernière ligne : total des inscrits présents par jour
+	tu.Assert(t, rows[5][0] == "Total inscrits présents")
+	tu.Assert(t, rows[5][8] == "2" && rows[5][9] == "2" && rows[5][10] == "1" && rows[5][11] == "2")
+
+	// sans l'option, aucune colonne de présence
+	content, err = ListeParticipantsCamp(cps.Camp{DateDebut: camp.DateDebut, Duree: camp.Duree}, participants, dossiers, nil, nil, nil, false)
+	tu.AssertNoErr(t, err)
+	bookWithoutOption, err := excelize.OpenReader(bytes.NewReader(content))
+	tu.AssertNoErr(t, err)
+	defer bookWithoutOption.Close()
+	rows, err = bookWithoutOption.GetRows("Sheet1")
+	tu.AssertNoErr(t, err)
+	tu.Assert(t, rows[0][8] == "Responsable")
+	tu.Assert(t, rows[len(rows)-1][0] != "Total inscrits présents")
+}
+
 func TestListeParticipantsCamps(t *testing.T) {
 	db := tu.NewTestDB(t, "../../migrations/create_1_tables.sql",
 		"../../migrations/create_2_json_funcs.sql", "../../migrations/create_3_constraints.sql",

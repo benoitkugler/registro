@@ -507,6 +507,17 @@ func ListeParticipantsCamp(camp cps.Camp, inscrits []cps.ParticipantPersonne, do
 	sections := []headerSection{
 		{"Inscrit", len(headers)},
 	}
+	withJours := camp.OptionPrix.Active == cps.PrixJour && camp.Duree > 0
+	var presenceStart int
+	var presenceTotals []int
+	if withJours {
+		presenceStart = len(headers)
+		presenceTotals = make([]int, camp.Duree)
+		sections = append(sections, headerSection{"Présence", camp.Duree})
+		for d := 0; d < camp.Duree; d++ {
+			headers = append(headers, camp.DateDebut.AddDays(d).ShortString())
+		}
+	}
 	for _, form := range customForms {
 		sections = append(sections, headerSection{form.Nom, len(form.Champs)})
 		for _, champ := range form.Champs {
@@ -538,6 +549,19 @@ func ListeParticipantsCamp(camp cps.Camp, inscrits []cps.ParticipantPersonne, do
 			{Value: inscrit.Personne.Mail},                             // Mail du participant
 			{Value: groupe.Nom, Color: groupe.Couleur},                 // Groupe
 		}
+		// présence (1 si le participant est présent, 0 sinon)
+		var presence []Cell
+		if withJours {
+			jours := inscrit.Participant.OptionPrix.Jour
+			for d := 0; d < camp.Duree; d++ {
+				if len(jours) == 0 || slices.Contains(jours, int32(d)) {
+					presence = append(presence, intCell(1))
+					presenceTotals[d]++
+				} else {
+					presence = append(presence, intCell(0))
+				}
+			}
+		}
 		// custom forms
 		var formValues []Cell
 		for _, form := range customForms {
@@ -558,7 +582,18 @@ func ListeParticipantsCamp(camp cps.Camp, inscrits []cps.ParticipantPersonne, do
 			{Value: responsable.Ville},              // Ville
 			{Value: string(responsable.Pays)},       // Pays
 		}
-		rows[i] = slices.Concat(row1[:], nationalite, formValues, row2[:])
+		rows[i] = slices.Concat(row1[:], nationalite, presence, formValues, row2[:])
+	}
+
+	if withJours {
+		totalRow := make([]Cell, len(headers))
+		totalRow[0] = Cell{Value: "Total inscrits présents", Bold: true}
+		for d := 0; d < camp.Duree; d++ {
+			total := intCell(presenceTotals[d])
+			total.Bold = true
+			totalRow[presenceStart+d] = total
+		}
+		rows = append(rows, totalRow)
 	}
 
 	f, err := renderListe(headers, sections, rows, nil, false, separator)
