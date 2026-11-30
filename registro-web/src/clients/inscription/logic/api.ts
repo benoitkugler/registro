@@ -9,6 +9,11 @@ export type Ar2_string = [string, string];
 export type Date_ = string & { __opaque__: "Date" };
 
 export type Int = number & { __opaque__: "Int" };
+// database/sql.NullBool
+export interface NullBool {
+  Bool: boolean;
+  Valid: boolean;
+}
 // registro/config.ConfigInscription
 export interface ConfigInscription {
   SupportBonsCAF: boolean;
@@ -88,6 +93,7 @@ export interface Participant {
   Sexe: Sexe;
   Nationnalite: Nationnalite;
   Mail: string;
+  AllergiesAlimentaires: NullBool;
 }
 // registro/controllers/inscriptions.PrixAgeTrancheExt
 export interface PrixAgeTrancheExt {

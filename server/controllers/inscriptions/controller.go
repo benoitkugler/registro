@@ -46,6 +46,10 @@ const (
 
 	// EndpointConfirmeInscription est envoyé par mail
 	EndpointConfirmeInscription = "/inscription/confirme"
+
+	// inscriptionAllergyLabel is copied into the fiche sanitaire when the
+	// participant declared allergies during the public inscription.
+	inscriptionAllergyLabel = "Signalé à l'inscription : à confirmer"
 )
 
 type Controller struct {
@@ -342,6 +346,9 @@ func (insc *Inscription) check() error {
 		if part.DateNaissance.Time().IsZero() {
 			return errors.New("missing Participant.DateNaissance")
 		}
+		if !part.AllergiesAlimentaires.Valid {
+			return errors.New("missing Participant.AllergiesAlimentaires")
+		}
 	}
 	return nil
 }
@@ -366,12 +373,13 @@ func newResponsableLegal(r pr.Identite) in.ResponsableLegal {
 type Participant struct {
 	IdCamp cps.IdCamp
 
-	Nom           string
-	Prenom        string
-	DateNaissance sh.Date
-	Sexe          pr.Sexe
-	Nationnalite  pr.Nationnalite
-	Mail          string
+	Nom                   string
+	Prenom                string
+	DateNaissance         sh.Date
+	Sexe                  pr.Sexe
+	Nationnalite          pr.Nationnalite
+	Mail                  string
+	AllergiesAlimentaires sql.NullBool
 }
 
 // newParticipant renvoie la personne comme un
@@ -541,14 +549,15 @@ func (ct *Controller) BuildInscription(publicInsc Inscription) (insc in.Inscript
 		allTaux.Add(camp.IdTaux)
 
 		part := in.InscriptionParticipant{
-			IdCamp:        publicPart.IdCamp,
-			IdTaux:        camp.IdTaux,
-			Nom:           publicPart.Nom,
-			Prenom:        publicPart.Prenom,
-			DateNaissance: publicPart.DateNaissance,
-			Sexe:          publicPart.Sexe,
-			Nationnalite:  publicPart.Nationnalite,
-			Mail:          publicPart.Mail,
+			IdCamp:                publicPart.IdCamp,
+			IdTaux:                camp.IdTaux,
+			Nom:                   publicPart.Nom,
+			Prenom:                publicPart.Prenom,
+			DateNaissance:         publicPart.DateNaissance,
+			Sexe:                  publicPart.Sexe,
+			Nationnalite:          publicPart.Nationnalite,
+			Mail:                  publicPart.Mail,
+			AllergiesAlimentaires: publicPart.AllergiesAlimentaires.Bool,
 		}
 		ps = append(ps, part)
 	}
@@ -611,6 +620,29 @@ func (ct *Controller) saveInscription(host string, publicInsc Inscription) (err 
 	})
 
 	return err
+}
+
+// markAllergiesFromInscription copies the allergy declared at inscription time
+// into the fiche sanitaire. Existing medical information is never overwritten.
+func markAllergiesFromInscription(tx *sql.Tx, idPersonne pr.IdPersonne) error {
+	fiche, found, err := pr.SelectFichesanitaireByIdPersonne(tx, idPersonne)
+	if err != nil {
+		return err
+	}
+	if found && strings.TrimSpace(fiche.AllergiesAlimentaires) != "" {
+		return nil // already filled, either by the family or by a previous confirmation
+	}
+	if !found {
+		return pr.Fichesanitaire{
+			IdPersonne:            idPersonne,
+			AllergiesAlimentaires: inscriptionAllergyLabel,
+		}.Insert(tx)
+	}
+	fiche.AllergiesAlimentaires = inscriptionAllergyLabel
+	if err := fiche.Delete(tx); err != nil {
+		return err
+	}
+	return fiche.Insert(tx)
 }
 
 const queryParamIdInscription = "insc-token"
@@ -748,6 +780,12 @@ func ConfirmeInscription(db *sql.DB, id in.IdInscription) (ds.Dossier, map[cps.I
 			participant, err = participant.Insert(tx)
 			if err != nil {
 				return err
+			}
+
+			if part.AllergiesAlimentaires && !personne.IsTemp {
+				if err := markAllergiesFromInscription(tx, personne.Id); err != nil {
+					return err
+				}
 			}
 
 			groupe, hasFound := groupesByCamp[participant.IdCamp].TrouveGroupe(personne.DateNaissance)

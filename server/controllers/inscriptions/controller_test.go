@@ -135,6 +135,10 @@ func loadEnv(t *testing.T) (config.Asso, config.SMTP) {
 	return asso, creds
 }
 
+func answeredAllergy(b bool) sql.NullBool {
+	return sql.NullBool{Bool: b, Valid: true}
+}
+
 func TestController_saveInscription(t *testing.T) {
 	db := tu.NewTestDB(t, "../../migrations/create_1_tables.sql",
 		"../../migrations/create_2_json_funcs.sql", "../../migrations/create_3_constraints.sql",
@@ -161,7 +165,7 @@ func TestController_saveInscription(t *testing.T) {
 	err = ct.saveInscription("", Inscription{})
 	tu.AssertErr(t, err)
 
-	// insc with inconsitent taux
+	// allergies are mandatory
 	err = ct.saveInscription("", Inscription{
 		Responsable: in.ResponsableLegal{
 			Nom: "Kug", Prenom: "Ben",
@@ -169,7 +173,19 @@ func TestController_saveInscription(t *testing.T) {
 		},
 		Participants: []Participant{
 			{IdCamp: camp.Id, DateNaissance: shared.Date(time.Now())},
-			{IdCamp: camp2.Id, DateNaissance: shared.Date(time.Now())},
+		},
+	})
+	tu.AssertErr(t, err)
+
+	// insc with inconsitent taux
+	err = ct.saveInscription("", Inscription{
+		Responsable: in.ResponsableLegal{
+			Nom: "Kug", Prenom: "Ben",
+			DateNaissance: shared.NewDate(2000, 1, 1),
+		},
+		Participants: []Participant{
+			{IdCamp: camp.Id, DateNaissance: shared.Date(time.Now()), AllergiesAlimentaires: answeredAllergy(false)},
+			{IdCamp: camp2.Id, DateNaissance: shared.Date(time.Now()), AllergiesAlimentaires: answeredAllergy(false)},
 		},
 	})
 	tu.AssertErr(t, err)
@@ -180,8 +196,8 @@ func TestController_saveInscription(t *testing.T) {
 			DateNaissance: shared.NewDate(2000, 1, 1),
 		},
 		Participants: []Participant{
-			{IdCamp: camp.Id, DateNaissance: shared.Date(time.Now())},
-			{IdCamp: camp.Id, DateNaissance: shared.Date(time.Now())},
+			{IdCamp: camp.Id, DateNaissance: shared.Date(time.Now()), AllergiesAlimentaires: answeredAllergy(false)},
+			{IdCamp: camp.Id, DateNaissance: shared.Date(time.Now()), AllergiesAlimentaires: answeredAllergy(false)},
 		},
 	})
 	tu.AssertNoErr(t, err)
@@ -233,8 +249,8 @@ func TestController_confirmeInscription(t *testing.T) {
 				DateNaissance: shared.NewDate(2000, 1, 1),
 			},
 			Participants: []Participant{
-				{IdCamp: camp.Id, DateNaissance: shared.Date(time.Now()), Nom: "Kug", Prenom: "Loic"},
-				{IdCamp: camp.Id, DateNaissance: shared.Date(time.Now()), Nom: "Kug", Prenom: "Sandra"},
+				{IdCamp: camp.Id, DateNaissance: shared.Date(time.Now()), Nom: "Kug", Prenom: "Loic", AllergiesAlimentaires: answeredAllergy(false)},
+				{IdCamp: camp.Id, DateNaissance: shared.Date(time.Now()), Nom: "Kug", Prenom: "Sandra", AllergiesAlimentaires: answeredAllergy(false)},
 			},
 			Message: "Haha joli !",
 		})
@@ -267,6 +283,73 @@ func TestController_confirmeInscription(t *testing.T) {
 		tu.AssertNoErr(t, err)
 	})
 
+	t.Run("allergies from inscription", func(t *testing.T) {
+		resp := in.ResponsableLegal{
+			Nom: "Allerg", Prenom: "Parent",
+			DateNaissance: shared.NewDate(1990, 1, 1),
+		}
+		identiteA := pr.Identite{
+			Nom: "Allerg", Prenom: "Aline", Sexe: pr.Woman,
+			DateNaissance: shared.NewDate(2015, 1, 1),
+		}
+		identiteB := pr.Identite{
+			Nom: "Allerg", Prenom: "Bertrand", Sexe: pr.Man,
+			DateNaissance: shared.NewDate(2016, 1, 1),
+		}
+		identiteC := pr.Identite{
+			Nom: "Allerg", Prenom: "Chantal", Sexe: pr.Woman,
+			DateNaissance: shared.NewDate(2017, 1, 1),
+		}
+
+		// Chantal already has a fiche with real medical information,
+		// Aline has an empty one.
+		persC, err := pr.Personne{Identite: identiteC}.Insert(db)
+		tu.AssertNoErr(t, err)
+		tu.AssertNoErr(t, pr.Fichesanitaire{
+			IdPersonne:            persC.Id,
+			AllergiesAlimentaires: "Arachides",
+		}.Insert(db))
+		persA, err := pr.Personne{Identite: identiteA}.Insert(db)
+		tu.AssertNoErr(t, err)
+		tu.AssertNoErr(t, pr.Fichesanitaire{IdPersonne: persA.Id}.Insert(db))
+
+		partA, partB, partC := newParticipant(identiteA), newParticipant(identiteB), newParticipant(identiteC)
+		partA.IdCamp, partB.IdCamp, partC.IdCamp = camp.Id, camp.Id, camp.Id
+		partA.AllergiesAlimentaires = answeredAllergy(true)
+		partB.AllergiesAlimentaires = answeredAllergy(false)
+		partC.AllergiesAlimentaires = answeredAllergy(true)
+
+		_, dossier, _, err := buildAndConfirme(ct, Inscription{
+			Responsable:  resp,
+			Participants: []Participant{partA, partB, partC},
+		})
+		tu.AssertNoErr(t, err)
+
+		participants, err := cps.SelectParticipantsByIdDossiers(ct.db, dossier.Id)
+		tu.AssertNoErr(t, err)
+		idsByPrenom := make(map[string]pr.IdPersonne, len(participants))
+		for _, part := range participants {
+			pers, err := pr.SelectPersonne(ct.db, part.IdPersonne)
+			tu.AssertNoErr(t, err)
+			idsByPrenom[pers.Prenom] = pers.Id
+		}
+
+		aline, found, err := pr.SelectFichesanitaireByIdPersonne(ct.db, idsByPrenom["Aline"])
+		tu.AssertNoErr(t, err)
+		tu.Assert(t, found)
+		tu.Assert(t, aline.AllergiesAlimentaires == inscriptionAllergyLabel)
+		tu.Assert(t, aline.Modified.IsZero())
+
+		_, found, err = pr.SelectFichesanitaireByIdPersonne(ct.db, idsByPrenom["Bertrand"])
+		tu.AssertNoErr(t, err)
+		tu.Assert(t, !found)
+
+		chantal, found, err := pr.SelectFichesanitaireByIdPersonne(ct.db, idsByPrenom["Chantal"])
+		tu.AssertNoErr(t, err)
+		tu.Assert(t, found)
+		tu.Assert(t, chantal.AllergiesAlimentaires == "Arachides")
+	})
+
 	// check that the same participant are
 	// properly identified to the same profil
 	t.Run("same profiles", func(t *testing.T) {
@@ -274,7 +357,7 @@ func TestController_confirmeInscription(t *testing.T) {
 			Nom: "Kug", Prenom: "Ben", Sexe: pr.Woman,
 			DateNaissance: shared.NewDate(2000, 1, 1),
 		}
-		p1 := Participant{IdCamp: camp.Id, Nom: resp.Nom, Prenom: resp.Prenom, Sexe: resp.Sexe, DateNaissance: resp.DateNaissance}
+		p1 := Participant{IdCamp: camp.Id, Nom: resp.Nom, Prenom: resp.Prenom, Sexe: resp.Sexe, DateNaissance: resp.DateNaissance, AllergiesAlimentaires: answeredAllergy(false)}
 		p2 := p1
 		p2.IdCamp = camp2.Id
 
@@ -299,7 +382,7 @@ func TestController_confirmeInscription(t *testing.T) {
 			Nom: "Kug", Prenom: "Aurore", Sexe: pr.Man,
 			DateNaissance: shared.NewDate(2000, 1, 1),
 		}
-		p1 := Participant{IdCamp: camp.Id, Nom: resp.Nom, Prenom: resp.Prenom, Sexe: resp.Sexe, DateNaissance: resp.DateNaissance}
+		p1 := Participant{IdCamp: camp.Id, Nom: resp.Nom, Prenom: resp.Prenom, Sexe: resp.Sexe, DateNaissance: resp.DateNaissance, AllergiesAlimentaires: answeredAllergy(false)}
 		p2 := p1
 
 		_, dossier, _, err := buildAndConfirme(ct, Inscription{

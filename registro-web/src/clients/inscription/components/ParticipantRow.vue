@@ -57,6 +57,22 @@
               ></v-text-field>
             </v-col>
           </v-row>
+          <v-row>
+            <v-col>
+              <div>
+                <v-label class="mb-1 d-block">Allergies alimentaires ?</v-label>
+                <v-chip-group
+                  density="compact"
+                  :model-value="allergiesState"
+                  @update:model-value="allergiesState = $event"
+                  mandatory
+                >
+                  <v-chip :value="true" variant="outlined">Oui</v-chip>
+                  <v-chip :value="false" variant="outlined">Non</v-chip>
+                </v-chip-group>
+              </div>
+            </v-col>
+          </v-row>
         </v-col>
         <v-divider vertical thickness="1"></v-divider>
         <v-col sm="8" cols="12" align-self="center">
@@ -136,6 +152,21 @@ const emit = defineEmits<{
 }>();
 
 const participant = defineModel<Participant>({ required: true });
+
+// The public API uses NullBool: Valid == false means the question
+// has not been answered yet.
+const allergiesState = computed<boolean | null>({
+  get: () =>
+    participant.value.AllergiesAlimentaires.Valid
+      ? participant.value.AllergiesAlimentaires.Bool
+      : null,
+  set: (v) => {
+    participant.value.AllergiesAlimentaires = {
+      Bool: v ?? false,
+      Valid: v !== null,
+    };
+  },
+});
 
 function checkDateNaissance(d: Date_) {
   if (isDateZero(d)) {

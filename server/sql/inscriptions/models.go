@@ -55,12 +55,13 @@ type InscriptionParticipant struct {
 
 	IdTaux dossiers.IdTaux // for consistency
 
-	Nom           string
-	Prenom        string
-	DateNaissance shared.Date
-	Sexe          pr.Sexe
-	Nationnalite  pr.Nationnalite
-	Mail          string
+	Nom                   string
+	Prenom                string
+	DateNaissance         shared.Date
+	Sexe                  pr.Sexe
+	Nationnalite          pr.Nationnalite
+	Mail                  string
+	AllergiesAlimentaires bool
 
 	// IsDoublon may be checked to mark this inscription
 	// and ignore it in later processing.

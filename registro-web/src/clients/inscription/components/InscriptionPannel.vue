@@ -185,7 +185,8 @@ const isStep2Valid = computed(() => {
         p.Nom.length &&
         p.Prenom.length &&
         p.Sexe != Sexe.NoSexe &&
-        !isDateZero(p.DateNaissance),
+        !isDateZero(p.DateNaissance) &&
+        p.AllergiesAlimentaires.Valid,
     )
   );
 });

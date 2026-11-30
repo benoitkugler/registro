@@ -22,6 +22,7 @@ CREATE TABLE inscription_participants (
     Sexe smallint CHECK (Sexe IN (0, 1, 2)) NOT NULL,
     Nationnalite Nationnalite NOT NULL,
     Mail text NOT NULL,
+    AllergiesAlimentaires boolean NOT NULL,
     IsDoublon boolean NOT NULL
 );
 

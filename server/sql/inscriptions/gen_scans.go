@@ -172,6 +172,7 @@ func scanOneInscriptionParticipant(row scanner) (InscriptionParticipant, error) 
 		&item.Sexe,
 		&item.Nationnalite,
 		&item.Mail,
+		&item.AllergiesAlimentaires,
 		&item.IsDoublon,
 	)
 	return item, err
@@ -183,7 +184,7 @@ func ScanInscriptionParticipant(row *sql.Row) (InscriptionParticipant, error) {
 
 // SelectAll returns all the items in the inscription_participants table.
 func SelectAllInscriptionParticipants(db DB) (InscriptionParticipants, error) {
-	rows, err := db.Query("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon FROM inscription_participants")
+	rows, err := db.Query("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon FROM inscription_participants")
 	if err != nil {
 		return nil, err
 	}
@@ -192,13 +193,13 @@ func SelectAllInscriptionParticipants(db DB) (InscriptionParticipants, error) {
 
 // SelectInscriptionParticipant returns the entry matching 'id'.
 func SelectInscriptionParticipant(tx DB, id IdInscriptionParticipant) (InscriptionParticipant, error) {
-	row := tx.QueryRow("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon FROM inscription_participants WHERE id = $1", id)
+	row := tx.QueryRow("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon FROM inscription_participants WHERE id = $1", id)
 	return ScanInscriptionParticipant(row)
 }
 
 // SelectInscriptionParticipants returns the entry matching the given 'ids'.
 func SelectInscriptionParticipants(tx DB, ids ...IdInscriptionParticipant) (InscriptionParticipants, error) {
-	rows, err := tx.Query("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon FROM inscription_participants WHERE id = ANY($1)", IdInscriptionParticipantArrayToPQ(ids))
+	rows, err := tx.Query("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon FROM inscription_participants WHERE id = ANY($1)", IdInscriptionParticipantArrayToPQ(ids))
 	if err != nil {
 		return nil, err
 	}
@@ -243,10 +244,10 @@ func ScanInscriptionParticipants(rs *sql.Rows) (InscriptionParticipants, error) 
 // Insert one InscriptionParticipant in the database and returns the item with id filled.
 func (item InscriptionParticipant) Insert(tx DB) (out InscriptionParticipant, err error) {
 	row := tx.QueryRow(`INSERT INTO inscription_participants (
-		idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon
+		idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon
 		) VALUES (
-		$1, $2, $3, $4, $5, $6, $7, $8, $9, $10
-		) RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon;
+		$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11
+		) RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon;
 		`,
 		item.IdInscription,
 		item.IdCamp,
@@ -257,6 +258,7 @@ func (item InscriptionParticipant) Insert(tx DB) (out InscriptionParticipant, er
 		item.Sexe,
 		item.Nationnalite,
 		item.Mail,
+		item.AllergiesAlimentaires,
 		item.IsDoublon,
 	)
 	return ScanInscriptionParticipant(row)
@@ -265,10 +267,10 @@ func (item InscriptionParticipant) Insert(tx DB) (out InscriptionParticipant, er
 // Update InscriptionParticipant in the database and returns the new version.
 func (item InscriptionParticipant) Update(tx DB) (out InscriptionParticipant, err error) {
 	row := tx.QueryRow(`UPDATE inscription_participants SET (
-		idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon
+		idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon
 		) = (
-		$1, $2, $3, $4, $5, $6, $7, $8, $9, $10
-		) WHERE id = $11 RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon;
+		$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11
+		) WHERE id = $12 RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon;
 		`,
 		item.IdInscription,
 		item.IdCamp,
@@ -279,6 +281,7 @@ func (item InscriptionParticipant) Update(tx DB) (out InscriptionParticipant, er
 		item.Sexe,
 		item.Nationnalite,
 		item.Mail,
+		item.AllergiesAlimentaires,
 		item.IsDoublon,
 		item.Id,
 	)
@@ -287,7 +290,7 @@ func (item InscriptionParticipant) Update(tx DB) (out InscriptionParticipant, er
 
 // Deletes the InscriptionParticipant and returns the item
 func DeleteInscriptionParticipantById(tx DB, id IdInscriptionParticipant) (InscriptionParticipant, error) {
-	row := tx.QueryRow("DELETE FROM inscription_participants WHERE id = $1 RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon;", id)
+	row := tx.QueryRow("DELETE FROM inscription_participants WHERE id = $1 RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon;", id)
 	return ScanInscriptionParticipant(row)
 }
 
@@ -326,7 +329,7 @@ func (items InscriptionParticipants) IdInscriptions() []IdInscription {
 }
 
 func SelectInscriptionParticipantsByIdInscriptions(tx DB, idInscriptions_ ...IdInscription) (InscriptionParticipants, error) {
-	rows, err := tx.Query("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon FROM inscription_participants WHERE idinscription = ANY($1)", IdInscriptionArrayToPQ(idInscriptions_))
+	rows, err := tx.Query("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon FROM inscription_participants WHERE idinscription = ANY($1)", IdInscriptionArrayToPQ(idInscriptions_))
 	if err != nil {
 		return nil, err
 	}
@@ -334,7 +337,7 @@ func SelectInscriptionParticipantsByIdInscriptions(tx DB, idInscriptions_ ...IdI
 }
 
 func DeleteInscriptionParticipantsByIdInscriptions(tx DB, idInscriptions_ ...IdInscription) (InscriptionParticipants, error) {
-	rows, err := tx.Query("DELETE FROM inscription_participants WHERE idinscription = ANY($1) RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon", IdInscriptionArrayToPQ(idInscriptions_))
+	rows, err := tx.Query("DELETE FROM inscription_participants WHERE idinscription = ANY($1) RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon", IdInscriptionArrayToPQ(idInscriptions_))
 	if err != nil {
 		return nil, err
 	}
@@ -367,7 +370,7 @@ func (items InscriptionParticipants) IdCamps() []camps.IdCamp {
 }
 
 func SelectInscriptionParticipantsByIdCamps(tx DB, idCamps_ ...camps.IdCamp) (InscriptionParticipants, error) {
-	rows, err := tx.Query("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon FROM inscription_participants WHERE idcamp = ANY($1)", camps.IdCampArrayToPQ(idCamps_))
+	rows, err := tx.Query("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon FROM inscription_participants WHERE idcamp = ANY($1)", camps.IdCampArrayToPQ(idCamps_))
 	if err != nil {
 		return nil, err
 	}
@@ -375,7 +378,7 @@ func SelectInscriptionParticipantsByIdCamps(tx DB, idCamps_ ...camps.IdCamp) (In
 }
 
 func DeleteInscriptionParticipantsByIdCamps(tx DB, idCamps_ ...camps.IdCamp) (InscriptionParticipants, error) {
-	rows, err := tx.Query("DELETE FROM inscription_participants WHERE idcamp = ANY($1) RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon", camps.IdCampArrayToPQ(idCamps_))
+	rows, err := tx.Query("DELETE FROM inscription_participants WHERE idcamp = ANY($1) RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon", camps.IdCampArrayToPQ(idCamps_))
 	if err != nil {
 		return nil, err
 	}
@@ -408,7 +411,7 @@ func (items InscriptionParticipants) IdTauxs() []dossiers.IdTaux {
 }
 
 func SelectInscriptionParticipantsByIdTauxs(tx DB, idTauxs_ ...dossiers.IdTaux) (InscriptionParticipants, error) {
-	rows, err := tx.Query("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon FROM inscription_participants WHERE idtaux = ANY($1)", dossiers.IdTauxArrayToPQ(idTauxs_))
+	rows, err := tx.Query("SELECT id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon FROM inscription_participants WHERE idtaux = ANY($1)", dossiers.IdTauxArrayToPQ(idTauxs_))
 	if err != nil {
 		return nil, err
 	}
@@ -416,7 +419,7 @@ func SelectInscriptionParticipantsByIdTauxs(tx DB, idTauxs_ ...dossiers.IdTaux) 
 }
 
 func DeleteInscriptionParticipantsByIdTauxs(tx DB, idTauxs_ ...dossiers.IdTaux) (InscriptionParticipants, error) {
-	rows, err := tx.Query("DELETE FROM inscription_participants WHERE idtaux = ANY($1) RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, isdoublon", dossiers.IdTauxArrayToPQ(idTauxs_))
+	rows, err := tx.Query("DELETE FROM inscription_participants WHERE idtaux = ANY($1) RETURNING id, idinscription, idcamp, idtaux, nom, prenom, datenaissance, sexe, nationnalite, mail, allergiesalimentaires, isdoublon", dossiers.IdTauxArrayToPQ(idTauxs_))
 	if err != nil {
 		return nil, err
 	}
@@ -491,16 +494,6 @@ func DeleteInscriptionsByConfirmedAsDossiers(tx DB, confirmedAsDossiers_ ...doss
 		return nil, err
 	}
 	return ScanInscriptions(rows)
-}
-
-// SelectInscriptionByIdAndIdTaux return zero or one item, thanks to a UNIQUE SQL constraint.
-func SelectInscriptionByIdAndIdTaux(tx DB, id IdInscription, idTaux dossiers.IdTaux) (item Inscription, found bool, err error) {
-	row := tx.QueryRow("SELECT id, idtaux, responsable, message, copiesmails, partageadressesok, demandefondsoutien, dateheure, confirmedasdossier FROM inscriptions WHERE Id = $1 AND IdTaux = $2", id, idTaux)
-	item, err = ScanInscription(row)
-	if err == sql.ErrNoRows {
-		return item, false, nil
-	}
-	return item, true, err
 }
 
 func loadJSON(out any, src any) error {

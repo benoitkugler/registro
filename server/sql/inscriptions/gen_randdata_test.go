@@ -54,6 +54,7 @@ func randInscriptionParticipant() InscriptionParticipant {
 	s.Sexe = randper_Sexe()
 	s.Nationnalite = randper_Nationnalite()
 	s.Mail = randstring()
+	s.AllergiesAlimentaires = randbool()
 	s.IsDoublon = randbool()
 
 	return s

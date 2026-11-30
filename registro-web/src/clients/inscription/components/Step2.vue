@@ -108,6 +108,7 @@ function newParticipant() {
     Sexe: Sexe.NoSexe,
     Nationnalite: nationnaliteFromPays(props.responsable.Pays),
     Mail: "",
+    AllergiesAlimentaires: { Bool: false, Valid: false },
   };
   return out;
 }
