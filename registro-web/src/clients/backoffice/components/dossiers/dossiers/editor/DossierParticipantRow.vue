@@ -2,17 +2,30 @@
   <v-row>
     <!-- identité -->
     <v-col align-self="center" cols="3">
-      <v-list-item-title>
-        <a
-          href="/camps"
-          @click.prevent="goToParticipant(props.participant.Participant)"
-        >
-          {{ Personnes.label(props.participant.Personne) }}
-        </a>
-      </v-list-item-title>
-      <v-list-item-subtitle>
-        {{ Camps.label(props.participant.Camp) }}
-      </v-list-item-subtitle>
+      <v-list-item :subtitle="Camps.label(props.participant.Camp)">
+        <template #prepend>
+          <v-icon
+            :color="
+              Formatters.statutParticipant(props.participant.Participant.Statut)
+                .color
+            "
+            :icon="
+              Formatters.statutParticipant(props.participant.Participant.Statut)
+                .icon
+            "
+          ></v-icon>
+        </template>
+        <template #title>
+          <v-list-item-title>
+            <a
+              href="/camps"
+              @click.prevent="goToParticipant(props.participant.Participant)"
+            >
+              {{ Personnes.label(props.participant.Personne) }}
+            </a>
+          </v-list-item-title>
+        </template>
+      </v-list-item>
     </v-col>
     <!-- options sur le prix -->
     <v-col align-self="center" cols="2" class="text-center">
