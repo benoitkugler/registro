@@ -25,7 +25,7 @@ func TestGoogleDriveAuth(t *testing.T) {
 }
 
 func TestDriveAPI(t *testing.T) {
-	// t.Skip()
+	t.Skip()
 	api, _, _ := devEnv(t)
 
 	i1, i2, err := api.createFile("test.png", tu.PngData)

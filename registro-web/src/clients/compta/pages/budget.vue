@@ -69,8 +69,14 @@ import ConfigsPannel from "../components/budget/ConfigsPannel.vue";
 import BudgetPannel from "../components/budget/BudgetPannel.vue";
 import NewBudget from "../components/budget/NewBudget.vue";
 import NavBar from "../components/NavBar.vue";
+import { useRoute } from "vue-router";
 
-onMounted(fetchBudget);
+const route = useRoute();
+
+onMounted(() => {
+  fetchBudget();
+  simulated.value = !!route.query["simulated"];
+});
 
 const showConfigs = ref(false);
 

@@ -16,11 +16,6 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-type BudgetPrevisionnelSummary struct {
-	Reel   ds.Montant
-	Simule ds.Montant
-}
-
 // returns the more recent configuration among the ones available at the sejour time
 func selectBudgetConfig(campYear int, configs ca.ComptaConfigs) (ca.ComptaConfig, error) {
 	sorted := configs.Sorted()

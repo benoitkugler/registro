@@ -80,7 +80,7 @@ func TestDetails(t *testing.T) {
 	tu.Assert(t, details.AuPairs == 1)
 	tu.Assert(t, details.Duree == 7)
 	tu.Assert(t, details.Directeur == " ")
-	tu.Assert(t, details.Recettes.Cent == 0)
+	tu.Assert(t, details.BudgetReel.Pensions.Cent == 0)
 
 	_, _, err = ct.getEcritures(co.Id)
 	tu.AssertNoErr(t, err)
@@ -90,6 +90,25 @@ func TestDetails(t *testing.T) {
 
 	_, _, err = ct.getBilanCamps(BilanCampsIn{Ids: []ca.IdComptaCamp{co.Id, co2.Id}})
 	tu.AssertNoErr(t, err)
+}
+
+func TestNewBudgetSummary(t *testing.T) {
+	taux := ds.Taux{Euros: 1000, FrancsSuisse: 1106}
+	got := newBudgetSummary(
+		ds.Montant{Cent: 10000, Currency: ds.FrancsSuisse},
+		ds.Montant{Cent: 500, Currency: ds.Euros},
+		2,
+		5,
+		taux,
+	)
+	tu.Assert(t, got.Pensions.Cent == 10000)
+	tu.Assert(t, got.Depenses == (ds.Montant{Cent: 452, Currency: ds.FrancsSuisse}))
+	tu.Assert(t, got.DepensesJourInscrit == (ds.Montant{Cent: 45, Currency: ds.FrancsSuisse}))
+	tu.Assert(t, got.Marge == 95)
+
+	zero := newBudgetSummary(ds.Montant{}, ds.Montant{Cent: 100, Currency: ds.Euros}, 0, 0, taux)
+	tu.Assert(t, zero.Marge == 0)
+	tu.Assert(t, zero.DepensesJourInscrit.Cent == 0)
 }
 
 func TestAggregateDepenses(t *testing.T) {

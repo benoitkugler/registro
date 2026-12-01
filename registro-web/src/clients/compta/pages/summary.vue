@@ -156,11 +156,40 @@
         <v-row class="mt-1 mx-0" justify="space-between">
           <v-col
             cols="12"
-            md="5"
+            md="7"
             align-self="center"
-            class="bg-pink-lighten-5 rounded-lg"
+            class="bg-pink-lighten-5 rounded-lg pa-1"
           >
-            <v-row justify="center">
+            <v-table>
+              <tr>
+                <th></th>
+                <th class="px-2">Pensions</th>
+                <th class="px-2">Dépenses</th>
+                <th class="px-2" style="max-width: 130px">
+                  Dépense par jour et par inscrit
+                </th>
+                <th class="px-2">Marge</th>
+              </tr>
+              <BudgetRow
+                title="Budget prévisionnel simulé"
+                subtitle="Le nombre d'inscrits et d'équipiers est simulé."
+                :budget="camp.BudgetPrevisionnelSimule"
+                @click="goToBudget(true)"
+              ></BudgetRow>
+              <BudgetRow
+                title="Budget prévisionnel réel"
+                subtitle="Le nombre d'inscrits et d'équipiers est calculé en temps réel."
+                :budget="camp.BudgetPrevisionnelReel"
+                @click="goToBudget(false)"
+              ></BudgetRow>
+              <BudgetRow
+                title="Budget effectif"
+                subtitle="Les dépenses sont calculées depuis la liste des enregistrements."
+                :budget="camp.BudgetReel"
+                @click="goToDepenses"
+              ></BudgetRow>
+            </v-table>
+            <!-- <v-row justify="center">
               <v-col cols="auto" align-self="center">
                 <v-chip
                   link
@@ -230,7 +259,7 @@
               <v-col align-self="center" cols="4" md="auto">
                 {{ Formatters.montant(camp.DepenseJourneeInscrit) }}</v-col
               >
-            </v-row>
+            </v-row> -->
           </v-col>
 
           <SummaryGraphs :camp="camp"></SummaryGraphs>
@@ -255,6 +284,8 @@ import NoSelectedCamp from "../components/NoSelectedCamp.vue";
 
 import SummaryGraphs from "../components/summary/SummaryGraphs.vue";
 import NavBar from "../components/NavBar.vue";
+import BudgetRow from "../components/summary/BudgetRow.vue";
+import { useRouter } from "vue-router";
 
 const camp = ref<CampSummary | null>(null);
 const showStateHelp = ref(false);
@@ -304,5 +335,14 @@ async function toogleArchive() {
 
   controller.showMessage(message);
   camp.value.Compta = res;
+}
+
+const router = useRouter();
+
+function goToBudget(simulated: boolean) {
+  router.push({ path: "/budget", query: { simulated: simulated ? "OK" : "" } });
+}
+function goToDepenses() {
+  router.push({ path: "/records" });
 }
 </script>

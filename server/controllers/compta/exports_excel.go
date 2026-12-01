@@ -179,7 +179,7 @@ type bilanCamp struct {
 	Duree, JoursInscrits, Inscrits, AuPairs, Equipiers int
 
 	Prix, PrixJournee                  Cent
-	Recettes, Remises                  Cent
+	Pensions, Remises                  Cent
 	PercentageRemises, Marge           int
 	DepensesTotal                      Cent
 	DepenseJourneeInscrit              Cent
@@ -229,12 +229,12 @@ func newCampBilan(stats CampSummary, taux ds.Taux) (out bilanCamp) {
 	if out.Duree != 0 {
 		out.PrixJournee = out.Prix / out.Duree
 	}
-	out.Recettes = euroCent(taux, stats.Recettes)
+	out.Pensions = euroCent(taux, stats.BudgetReel.Pensions)
 	out.Remises = euroCent(taux, stats.Remises)
 	out.PercentageRemises = stats.PercentageRemises
-	out.DepensesTotal = euroCent(taux, stats.DepensesTotal)
-	out.Marge = stats.Marge
-	out.DepenseJourneeInscrit = euroCent(taux, stats.DepenseJourneeInscrit)
+	out.DepensesTotal = euroCent(taux, stats.BudgetReel.Depenses)
+	out.Marge = stats.BudgetReel.Marge
+	out.DepenseJourneeInscrit = euroCent(taux, stats.BudgetReel.DepensesJourInscrit)
 	out.fraisMDRVehicule = stats.fraisMDRVehicule
 	out.fraisMDRMateriel = stats.fraisMDRMateriel
 
@@ -284,7 +284,7 @@ func (bc bilanCamps) total() (out bilanCamp) {
 		out.AuPairs += camp.AuPairs
 		out.Equipiers += camp.Equipiers
 
-		out.Recettes += camp.Recettes
+		out.Pensions += camp.Pensions
 		out.Remises += camp.Remises
 		out.DepensesTotal += camp.DepensesTotal
 		out.fraisMDRVehicule += camp.fraisMDRVehicule
@@ -449,7 +449,7 @@ func generateExcelCamps(camps bilanCamps, ventilationCodes [ca.VentilationCount]
 			{float32(camp.fraisMDRMateriel) / 100, sheets.Euros},
 		}
 		totalDepenses := camp.DepensesTotal
-		benefice := camp.Recettes - totalDepenses
+		benefice := camp.Pensions - totalDepenses
 		beneficeParInscrit := Cent(0)
 		if camp.Inscrits != 0 {
 			beneficeParInscrit = benefice / Cent(camp.Inscrits)
@@ -480,7 +480,7 @@ func generateExcelCamps(camps bilanCamps, ventilationCodes [ca.VentilationCount]
 			},
 			{
 				color2, bloc2Start, []value{
-					{float32(camp.Recettes) / 100, sheets.Euros},
+					{float32(camp.Pensions) / 100, sheets.Euros},
 					{float32(camp.Remises) / 100, sheets.Euros},
 					{float32(camp.PercentageRemises) / 100, sheets.Percentage},
 				},

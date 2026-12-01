@@ -7,27 +7,27 @@
       }"
       :data="{
         labels: [
-          `Recettes (${CurrencyLabels[camp.Recettes.Currency]})`,
-          `Budget réel(${CurrencyLabels[camp.BudgetPrevisionnel.Reel.Currency]})`,
-          `Budget simulé (${CurrencyLabels[camp.BudgetPrevisionnel.Simule.Currency]})`,
-          `Dépenses (${CurrencyLabels[camp.DepensesTotal.Currency]})`,
+          `Pensions simulées (${CurrencyLabels[camp.BudgetPrevisionnelSimule.Pensions.Currency]})`,
+          `Dépenses simulées (${CurrencyLabels[camp.BudgetPrevisionnelSimule.Depenses.Currency]})`,
+          `Pensions réelles (${CurrencyLabels[camp.BudgetReel.Pensions.Currency]})`,
+          `Dépenses réelles (${CurrencyLabels[camp.BudgetReel.Depenses.Currency]})`,
         ],
         datasets: [
           {
             label: '',
             data: [
-              camp.Recettes.Cent / 100,
-              camp.BudgetPrevisionnel.Reel.Cent / 100,
-              camp.BudgetPrevisionnel.Simule.Cent / 100,
-              camp.DepensesTotal.Cent / 100,
+              camp.BudgetPrevisionnelSimule.Pensions.Cent / 100,
+              camp.BudgetPrevisionnelSimule.Depenses.Cent / 100,
+              camp.BudgetReel.Pensions.Cent / 100,
+              camp.BudgetReel.Depenses.Cent / 100,
             ],
-            backgroundColor: ['teal', 'lightblue', 'lightblue', 'pink'],
+            backgroundColor: ['teal', 'pink', 'green', 'orange'],
           },
         ],
       }"
     ></Bar>
   </v-col>
-  <v-col cols="12" md="4">
+  <v-col cols="12" md="3">
     <Pie
       :options="{
         plugins: {
@@ -42,7 +42,7 @@
         labels: ventilations.map((v) => VentilationLabels[v.ventilation]),
         datasets: [
           {
-            label: `Répartition des dépenses (${CurrencyLabels[camp.DepenseGraph.Currency]})`,
+            label: `Répartition des dépenses réelles (${CurrencyLabels[camp.DepenseGraph.Currency]})`,
             data: ventilations.map((v) => v.cent / 100),
           },
         ],

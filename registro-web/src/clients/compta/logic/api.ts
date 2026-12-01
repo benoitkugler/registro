@@ -47,10 +47,12 @@ export interface AddRecordReviewIn {
 export interface BilanCampsIn {
   Ids: IdComptaCamp[] | null;
 }
-// registro/controllers/compta.BudgetPrevisionnelSummary
-export interface BudgetPrevisionnelSummary {
-  Reel: Montant;
-  Simule: Montant;
+// registro/controllers/compta.BudgetSummary
+export interface BudgetSummary {
+  Pensions: Montant;
+  Depenses: Montant;
+  DepensesJourInscrit: Montant;
+  Marge: Int;
 }
 // registro/controllers/compta.BusExpense
 export interface BusExpense {
@@ -99,13 +101,11 @@ export interface CampSummary {
   Inscrits: Int;
   AuPairs: Int;
   Equipiers: Int;
-  Recettes: Montant;
+  BudgetPrevisionnelSimule: BudgetSummary;
+  BudgetPrevisionnelReel: BudgetSummary;
+  BudgetReel: BudgetSummary;
   Remises: Montant;
   PercentageRemises: Int;
-  BudgetPrevisionnel: BudgetPrevisionnelSummary;
-  DepensesTotal: Montant;
-  Marge: Int;
-  DepenseJourneeInscrit: Montant;
   DepenseGraph: DepenseGraph;
 }
 // registro/controllers/compta.ComptaConfigOut
@@ -145,7 +145,6 @@ export interface DepenseGraph {
 // registro/controllers/compta.EstimatedBudget
 export interface EstimatedBudget {
   IsValid: boolean;
-  Currency: Currency;
   Origin: ComptaBudget;
   Config: ComptaConfigOut;
   Simulated: ResolvedBudget;

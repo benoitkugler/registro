@@ -19,6 +19,27 @@ import (
 
 type Cent = int
 
+type BudgetSummary struct {
+	Pensions, Depenses  ds.Montant
+	DepensesJourInscrit ds.Montant // for one day and one inscrit
+	Marge               int        // in %
+}
+
+func newBudgetSummary(pensions, depenses ds.Montant, inscrits, duree int, taux ds.Taux) BudgetSummary {
+	out := BudgetSummary{
+		Pensions: pensions,
+		Depenses: taux.Convertible(depenses).Convert(pensions.Currency),
+	}
+
+	if out.Pensions.Cent != 0 {
+		out.Marge = (out.Pensions.Cent - out.Depenses.Cent) * 100 / out.Pensions.Cent
+	}
+	if di := inscrits * duree; di != 0 {
+		out.DepensesJourInscrit = out.Depenses.Div(di)
+	}
+	return out
+}
+
 // CampSummary exposes several settings and statistics
 // about one sejour.
 type CampSummary struct {
@@ -39,35 +60,26 @@ type CampSummary struct {
 
 	// finances
 
-	// Simple estimation computed by [Prix] * [Inscrits]
-	Recettes ds.Montant
-	// Remises is the total remises applied to the pensions
-	// Note : the currency might be different from [Recettes] due to convertions
-	Remises ds.Montant
-	// in %, computed from [Remises] and [Recettes]
-	PercentageRemises int
+	// BudgetSummary for the 3
+	// modes : prévisionnel simulé, prévisionnel réel, factures réelles
+	BudgetPrevisionnelSimule BudgetSummary
+	BudgetPrevisionnelReel   BudgetSummary
+	BudgetReel               BudgetSummary
 
-	BudgetPrevisionnel BudgetPrevisionnelSummary
+	// Remises is the total remises applied to the pensions
+	// Note : the currency might be different from [BudgetReel.Pensions] due to conversions
+	Remises ds.Montant
+	// in %, computed from [Remises] and [BudgetReel.Pensions]
+	PercentageRemises int
 
 	// MDR expenses, in euro cents.
 	fraisMDRVehicule Cent
 	fraisMDRMateriel Cent // only > 0 for camp at MDR
 
-	// prixJournee rd.Euros
-	// TODO
-	// deduced from [ventilations], with remboursements deduced
-	// also includes FraisMDR
-
 	// total expenses, grouped by kind
 	// it also includes the additional expenses
 	// from FraisMDR
 	ventilations ventilations
-
-	// converted
-	DepensesTotal         ds.Montant
-	Marge                 int        // in %
-	DepenseJourneeInscrit ds.Montant // for one day and one inscrit
-
 	DepenseGraph DepenseGraph
 }
 
@@ -106,10 +118,14 @@ func (ld *comptaLoader) compile() CampSummary {
 	out.fillFinances(ld.taux)
 
 	if ld.budget.IdCompta != 0 {
-		out.BudgetPrevisionnel = BudgetPrevisionnelSummary{
-			Reel:   ld.resolveBudget(ld.budget, ld.config, false).Depenses,
-			Simule: ld.resolveBudget(ld.budget, ld.config, true).Depenses,
-		}
+		budgetPrevSimule := ld.resolveBudget(ld.budget, ld.config, true)
+		out.BudgetPrevisionnelSimule = newBudgetSummary(
+			budgetPrevSimule.Pensions, budgetPrevSimule.Depenses, budgetPrevSimule.Inscrits, budgetPrevSimule.Duree, ld.taux,
+		)
+
+		budgetPrevReel := ld.resolveBudget(ld.budget, ld.config, false)
+		out.BudgetPrevisionnelReel = newBudgetSummary(
+			budgetPrevReel.Pensions, budgetPrevReel.Depenses, budgetPrevReel.Inscrits, budgetPrevReel.Duree, ld.taux)
 	}
 
 	return out
@@ -362,17 +378,13 @@ func (ld *comptaLoader) aggregateDepenses(fraisMDR ResolvedFraisMDR) ventilation
 
 // fill computed values
 func (out *CampSummary) fillFinances(taux ds.Taux) {
-	out.Recettes = out.Prix.Mult(out.Inscrits)
-	out.DepensesTotal = out.ventilations.total(taux)
-	if out.Recettes.Cent != 0 {
-		remises := taux.Convertible(out.Remises).Convert(out.Recettes.Currency)
-		depenses := taux.Convertible(out.DepensesTotal).Convert(out.Recettes.Currency)
+	pensions := out.Prix.Mult(out.Inscrits)
+	depenses := out.ventilations.total(taux)
+	out.BudgetReel = newBudgetSummary(pensions, depenses, out.Inscrits, out.Duree, taux)
 
-		out.PercentageRemises = remises.Cent * 100 / out.Recettes.Cent
-		out.Marge = (out.Recettes.Cent - depenses.Cent) * 100 / out.Recettes.Cent
-	}
-	if di := out.Inscrits * out.Duree; di != 0 {
-		out.DepenseJourneeInscrit = out.DepensesTotal.Div(di)
+	if out.BudgetReel.Pensions.Cent != 0 {
+		remises := taux.Convertible(out.Remises).Convert(out.BudgetReel.Pensions.Currency)
+		out.PercentageRemises = remises.Cent * 100 / out.BudgetReel.Pensions.Cent
 	}
 
 	// display both accounts
