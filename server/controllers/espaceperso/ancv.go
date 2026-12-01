@@ -19,8 +19,8 @@ import (
 // ancvClient is the subset of the ANCV API used by the controller. It is an
 // interface so that handlers can be tested with a stub.
 type ancvClient interface {
-	NewInitRequest(orderID string, montantAsCent int, notificationURL, returnContext string) (ancv.InitRequest, error)
-	CreateAndPay(ancv.InitRequest, string) (ancv.PaymentResult, error)
+	NewPaymentRequest(orderID string, montantAsCent int, notificationURL, returnContext string) (ancv.PaymentRequest, error)
+	CreateAndPay(ancv.PaymentRequest, string) (ancv.PaymentResult, error)
 	GetTransaction(string) (ancv.Response, error)
 }
 
@@ -82,7 +82,7 @@ func (ct *Controller) StartANCVPayment(c echo.Context) error {
 	}
 
 	redirectURL := utils.BuildUrl(c.Request().Host, "api/v1/ancv/notification")
-	initReq, err := ct.ancvClient.NewInitRequest(
+	initReq, err := ct.ancvClient.NewPaymentRequest(
 		strconv.FormatInt(int64(idDossier), 10),
 		args.MontantAsCent,
 		redirectURL,

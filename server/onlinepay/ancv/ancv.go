@@ -51,7 +51,7 @@ func NewApi(cfg config.ANCV) (*Api, error) {
 	return &Api{baseURL: u, config: cfg}, nil
 }
 
-// NewInitRequest builds the body of POST /payment-transactions from the
+// NewPaymentRequest builds the body of POST /payment-transactions from the
 // application-level data. ANCV-specific settings, including the paymentId,
 // stay in this package.
 //
@@ -61,12 +61,12 @@ func NewApi(cfg config.ANCV) (*Api, error) {
 // Dématérialisé uniquement, montant non ajustable par le bénéficiaire ».
 // Kit §6.2.5.1 (p. 69) : « Contexte interne de la commande du commerçant à lui
 // retourner [...] String de 512 caractères maximum ».
-func (c *Api) NewInitRequest(orderID string, montantAsCent int, notificationURL, returnContext string) (InitRequest, error) {
+func (c *Api) NewPaymentRequest(orderID string, montantAsCent int, notificationURL, returnContext string) (PaymentRequest, error) {
 	paymentID, err := newPaymentID()
 	if err != nil {
-		return InitRequest{}, err
+		return PaymentRequest{}, err
 	}
-	return InitRequest{
+	return PaymentRequest{
 		Merchant: merchant{ShopID: c.config.ShopID},
 		Order: Order{
 			ID:        orderID,
@@ -120,7 +120,7 @@ type PaymentResult struct {
 // l'initialisation d'une transaction de paiement ». Kit §4.5.2 (p. 20) : « La
 // mise en paiement consiste à soumettre une transaction [...] pour acquisition
 // du paiement par un bénéficiaire ».
-func (c *Api) CreateAndPay(req InitRequest, beneficiaryID string) (PaymentResult, error) {
+func (c *Api) CreateAndPay(req PaymentRequest, beneficiaryID string) (PaymentResult, error) {
 	if !validANCVBeficiary(beneficiaryID) {
 		return PaymentResult{}, errors.New("Identifiant Chèque-Vacances invalide (numéro de compte ou adresse mail).")
 	}
@@ -187,7 +187,7 @@ func luhnValid(id string) bool {
 // createTransaction initializes a payment transaction.
 // Kit §4.5.1 (p. 17) : « La première étape du paiement [...] est
 // l'initialisation d'une transaction de paiement » (POST /payment-transactions).
-func (c *Api) createTransaction(req InitRequest) (Response, error) {
+func (c *Api) createTransaction(req PaymentRequest) (Response, error) {
 	body, err := json.Marshal(req)
 	if err != nil {
 		return Response{}, err
@@ -261,7 +261,7 @@ func (c *Api) GetTransaction(transactionID string) (Response, error) {
 // do performs a sealed call and decodes either a success response or an
 // APIError. Kit §4.3.1 (p. 13) : « Content-Type : application/json » et
 // « Ancv-Security : {algo.version.seal} ».
-func (c *Api) do(method, path string, body []byte, header string, out interface{}) error {
+func (c *Api) do(method, path string, body []byte, securityHeader string, out interface{}) error {
 	ctx, cancel := context.WithTimeout(context.Background(), apiTimeout)
 	defer cancel()
 
@@ -277,7 +277,7 @@ func (c *Api) do(method, path string, body []byte, header string, out interface{
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("ANCV-Security", header)
+	req.Header.Set("ANCV-Security", securityHeader)
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {

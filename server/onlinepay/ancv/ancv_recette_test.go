@@ -57,7 +57,7 @@ func TestRecetteCreateTransactionAndPay(t *testing.T) {
 
 	orderID := "registro-recette-" + time.Now().UTC().Format("20060102T150405") + "-" + randomHex(t, 8)
 	const notificationURL = "https://example.org/api/v1/ancv/notification"
-	req, err := api.NewInitRequest(orderID, 100, notificationURL, "registro-recette-test")
+	req, err := api.NewPaymentRequest(orderID, 100, notificationURL, "registro-recette-test")
 	tu.AssertNoErr(t, err)
 
 	initResp, err := api.createTransaction(req)
@@ -107,7 +107,7 @@ func TestRecetteRejectsInvalidSeal(t *testing.T) {
 	api, err := NewApi(cfg)
 	tu.AssertNoErr(t, err)
 
-	req, err := api.NewInitRequest(
+	req, err := api.NewPaymentRequest(
 		"registro-recette-invalid-seal", 100,
 		"https://example.org/api/v1/ancv/notification", "invalid-seal-test",
 	)

@@ -109,10 +109,10 @@ type ApplicationContext struct {
 	CustomerID    string `json:"customerId,omitempty"`
 }
 
-// InitRequest is the body of POST /payment-transactions.
+// PaymentRequest is the body of POST /payment-transactions.
 // Kit §4.5.1.3 (p. 17) : « merchant, order, paymentMethod, redirectUrls,
 // applicationContext, requestDate ».
-type InitRequest struct {
+type PaymentRequest struct {
 	Merchant           merchant           `json:"merchant"`
 	Order              Order              `json:"order"`
 	PaymentMethod      paymentMethod      `json:"paymentMethod"`

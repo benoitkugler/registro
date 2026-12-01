@@ -102,16 +102,16 @@ func newClientWithMockANCVServer(t *testing.T, mockANCVServer http.HandlerFunc) 
 	return client
 }
 
-func TestNewInitRequest(t *testing.T) {
+func TestNewPaymentRequest(t *testing.T) {
 	api := &Api{config: config.ANCV{ShopID: 10000065}}
-	got, err := api.NewInitRequest(
+	got, err := api.NewPaymentRequest(
 		"panier-33455", 3500,
 		"https://example.org/api/v1/ancv/notification", "dossier-token",
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := InitRequest{
+	want := PaymentRequest{
 		Merchant: merchant{ShopID: 10000065},
 		Order: Order{
 			ID:     "panier-33455",
@@ -137,14 +137,14 @@ func TestNewInitRequest(t *testing.T) {
 	}
 }
 
-func TestNewInitRequestGeneratesDistinctPaymentIDs(t *testing.T) {
+func TestNewPaymentRequestGeneratesDistinctPaymentIDs(t *testing.T) {
 	api := &Api{config: config.ANCV{ShopID: 10000065}}
 	const notificationURL = "https://example.org/api/v1/ancv/notification"
-	first, err := api.NewInitRequest("panier-33455", 3500, notificationURL, "dossier-token")
+	first, err := api.NewPaymentRequest("panier-33455", 3500, notificationURL, "dossier-token")
 	if err != nil {
 		t.Fatal(err)
 	}
-	second, err := api.NewInitRequest("panier-33455", 3500, notificationURL, "dossier-token")
+	second, err := api.NewPaymentRequest("panier-33455", 3500, notificationURL, "dossier-token")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -175,7 +175,7 @@ func TestCreateTransaction(t *testing.T) {
 		_, _ = io.WriteString(w, `{"transaction":{"id":"trx123","state":"INITIALIZED"},"responseDate":"2018-08-28T10:18:00Z"}`)
 	})
 
-	req := InitRequest{
+	req := PaymentRequest{
 		Merchant: merchant{ShopID: 10000065},
 		Order: Order{
 			ID:        "panier-33455",
@@ -226,7 +226,7 @@ func TestCreateAndPay(t *testing.T) {
 		}
 	})
 
-	req, err := client.NewInitRequest("panier-33455", 3500, "https://example.org/api/v1/ancv/notification", "dossier-token")
+	req, err := client.NewPaymentRequest("panier-33455", 3500, "https://example.org/api/v1/ancv/notification", "dossier-token")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -256,7 +256,7 @@ func TestCreateAndPayInitErrorSkipsPayment(t *testing.T) {
 		_, _ = io.WriteString(w, `{"errorCode":"MERCHANT_NOT_ALLOWED","errorMessage":"not allowed"}`)
 	})
 
-	req, err := client.NewInitRequest("panier-33455", 3500, "https://example.org/api/v1/ancv/notification", "dossier-token")
+	req, err := client.NewPaymentRequest("panier-33455", 3500, "https://example.org/api/v1/ancv/notification", "dossier-token")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -279,7 +279,7 @@ func TestCreateAndPayIncompleteInitResponse(t *testing.T) {
 		_, _ = io.WriteString(w, `{}`)
 	})
 
-	req, err := client.NewInitRequest("panier-33455", 3500, "https://example.org/api/v1/ancv/notification", "dossier-token")
+	req, err := client.NewPaymentRequest("panier-33455", 3500, "https://example.org/api/v1/ancv/notification", "dossier-token")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -297,7 +297,7 @@ func TestCreateAndPayInvalidBeneficiary(t *testing.T) {
 		calls++
 	})
 
-	req, err := client.NewInitRequest("panier-33455", 3500, "https://example.org/api/v1/ancv/notification", "dossier-token")
+	req, err := client.NewPaymentRequest("panier-33455", 3500, "https://example.org/api/v1/ancv/notification", "dossier-token")
 	if err != nil {
 		t.Fatal(err)
 	}

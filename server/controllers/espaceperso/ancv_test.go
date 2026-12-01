@@ -36,21 +36,21 @@ type stubANCVClient struct {
 	statusCalls  int
 }
 
-func (s *stubANCVClient) NewInitRequest(orderID string, montantAsCent int, notificationURL, returnContext string) (ancv.InitRequest, error) {
+func (s *stubANCVClient) NewPaymentRequest(orderID string, montantAsCent int, notificationURL, returnContext string) (ancv.PaymentRequest, error) {
 	s.lastInitArgs = ancvInitArgs{
 		orderID:         orderID,
 		montantAsCent:   montantAsCent,
 		notificationURL: notificationURL,
 		returnContext:   returnContext,
 	}
-	return ancv.InitRequest{Order: ancv.Order{
+	return ancv.PaymentRequest{Order: ancv.Order{
 		ID:        orderID,
 		PaymentID: "payment-123",
 		Amount:    ancv.Amount{Total: montantAsCent, Currency: ancv.CurrencyEUR},
 	}}, nil
 }
 
-func (s *stubANCVClient) CreateAndPay(req ancv.InitRequest, beneficiaryID string) (ancv.PaymentResult, error) {
+func (s *stubANCVClient) CreateAndPay(req ancv.PaymentRequest, beneficiaryID string) (ancv.PaymentResult, error) {
 	s.lastPay = ancv.NewPayRequest(beneficiaryID, req.Order.Amount.Total)
 	return ancv.PaymentResult{TransactionID: "trx123", State: "PROCESSING"}, nil
 }
