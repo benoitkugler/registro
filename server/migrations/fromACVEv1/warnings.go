@@ -158,3 +158,32 @@ func checkAidesUnicity(trimmed baseV1) error {
 	}
 	return fmt.Errorf("migration interrompue : plusieurs aides v1 pour un même participant")
 }
+
+// checkNonValidatedAidesHaveFile refuse les données v1 où une aide non validée
+// n'a aucun justificatif : la v2 ne conserve pas le statut de validation des
+// aides. Elle représente ces justificatifs en attente par un FileAide sans aide.
+func checkNonValidatedAidesHaveFile(trimmed baseV1) error {
+	filesByAide := make(map[int64]bool)
+	for _, link := range trimmed.documentAides {
+		if _, ok := trimmed.documents[link.IdDocument]; ok {
+			filesByAide[link.IdAide] = true
+		}
+	}
+
+	missing := make([]int64, 0)
+	for id, aide := range trimmed.aides {
+		if bool(aide.Valide) || filesByAide[id] {
+			continue
+		}
+		missing = append(missing, id)
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+
+	sort.Slice(missing, func(i, j int) bool { return missing[i] < missing[j] })
+	for _, id := range missing {
+		warningf("aide %d (participant %d) non validée sans justificatif", id, trimmed.aides[id].IdParticipant)
+	}
+	return fmt.Errorf("migration interrompue : %d aide(s) non validée(s) sans justificatif", len(missing))
+}

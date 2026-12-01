@@ -36,6 +36,42 @@ func TestCheckAidesUnicity(t *testing.T) {
 	}
 }
 
+func TestCheckNonValidatedAidesHaveFile(t *testing.T) {
+	validated := baseV1{aides: rd.Aides{
+		1: {Id: 1, IdParticipant: 10, Valide: true},
+	}}
+	if err := checkNonValidatedAidesHaveFile(validated); err != nil {
+		t.Fatalf("checkNonValidatedAidesHaveFile() = %v, want nil", err)
+	}
+
+	withFile := baseV1{
+		aides: rd.Aides{
+			2: {Id: 2, IdParticipant: 20},
+		},
+		documents:     rd.Documents{100: {Id: 100}},
+		documentAides: rd.DocumentAides{{IdDocument: 100, IdAide: 2}},
+	}
+	if err := checkNonValidatedAidesHaveFile(withFile); err != nil {
+		t.Fatalf("checkNonValidatedAidesHaveFile() = %v, want nil", err)
+	}
+
+	// Un lien vers un document qui n'est pas migré ne produit pas de FileAide.
+	withMissingDocument := withFile
+	withMissingDocument.documents = rd.Documents{}
+	if err := checkNonValidatedAidesHaveFile(withMissingDocument); err == nil {
+		t.Fatal("checkNonValidatedAidesHaveFile() accepted a link to a non-migrated document")
+	}
+
+	missing := baseV1{aides: rd.Aides{
+		4: {Id: 4, IdParticipant: 40},
+		3: {Id: 3, IdParticipant: 30},
+		5: {Id: 5, IdParticipant: 50, Valide: true},
+	}}
+	if err := checkNonValidatedAidesHaveFile(missing); err == nil {
+		t.Fatal("checkNonValidatedAidesHaveFile() accepted non-validated aides without justificatif")
+	}
+}
+
 func TestValidateMigration(t *testing.T) {
 	opts := migrationOptions{v1FilesDir: "/tmp/v1"}
 	if err := validateMigration(baseV1{}, opts); err == nil {

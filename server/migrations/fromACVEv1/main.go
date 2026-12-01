@@ -101,6 +101,9 @@ func main() {
 	}
 
 	check(checkAidesUnicity(trimmedV1))
+	check(checkNonValidatedAidesHaveFile(trimmedV1))
+
+	fmt.Println("Non validated aides checked.")
 
 	for _, warning := range warningsFromV1(trimmedV1, opts) {
 		warningf("%s", warning)
