@@ -469,5 +469,5 @@ func eventMessageVusFromV1(views rd.MessageViews, campM map[int64]cps.IdCamp) []
 }
 
 func warningf(format string, args ...interface{}) {
-	fmt.Printf("\tWARNING: "+format+"\n", args...)
+	fmt.Printf("WARNING: "+format+"\n", args...)
 }

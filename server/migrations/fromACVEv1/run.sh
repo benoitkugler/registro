@@ -13,6 +13,7 @@ for arg in "$@"; do
   esac
 done
 
-echo "Launching migration..." &&
+echo "Reading env.sh..." &&
   source env.sh &&
+  echo "Running main.go..." &&
   go run . "$@"

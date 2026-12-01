@@ -5,6 +5,7 @@ import (
 	"os"
 	"sort"
 
+	"registro/logic/search"
 	rd "registro/migrations/fromACVEv1/rawdata"
 )
 
@@ -80,6 +81,53 @@ func warningsFromV1(trimmed baseV1, opts migrationOptions) []string {
 		}
 	}
 
+	out = append(out, duplicateProfileWarnings(trimmed.personnes)...)
+
+	return out
+}
+
+// duplicateProfileWarnings reports profiles sharing the same identity as
+// defined by [search.NewPatternsSimilarite], the exact matching used when
+// reconciling incoming inscriptions. It is applied to the trimmed profiles:
+// only profiles that will actually be migrated are reported.
+func duplicateProfileWarnings(personnes rd.Personnes) []string {
+	crible := make(map[search.PatternsSimilarite][]rd.Personne)
+	for _, personne := range personnes {
+		key := search.NewPatternsSimilarite(personneFromV1(personne).Identite)
+		crible[key] = append(crible[key], personne)
+	}
+
+	type duplicateGroup struct {
+		firstID int64
+		warning string
+	}
+	var groups []duplicateGroup
+	for _, profiles := range crible {
+		if len(profiles) < 2 {
+			continue
+		}
+		sort.Slice(profiles, func(i, j int) bool { return profiles[i].Id < profiles[j].Id })
+
+		ids := make([]int64, len(profiles))
+		for i, profile := range profiles {
+			ids[i] = profile.Id
+		}
+		first := profiles[0]
+		identity := fmt.Sprintf("%s (%s)", first.NomPrenom(), first.Sexe.String())
+		if date := first.DateNaissance.String(); date != "" {
+			identity += ", né(e) le " + date
+		}
+		groups = append(groups, duplicateGroup{
+			firstID: first.Id,
+			warning: fmt.Sprintf("duplicate profiles %v: %s", ids, identity),
+		})
+	}
+	sort.Slice(groups, func(i, j int) bool { return groups[i].firstID < groups[j].firstID })
+
+	out := make([]string, 0, len(groups))
+	for _, group := range groups {
+		out = append(out, group.warning)
+	}
 	return out
 }
 

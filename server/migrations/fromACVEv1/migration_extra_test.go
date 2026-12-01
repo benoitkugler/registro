@@ -200,6 +200,25 @@ func TestWarningsMissingMiniatures(t *testing.T) {
 	}
 }
 
+func TestDuplicateProfileWarnings(t *testing.T) {
+	born := rd.Date(time.Date(1990, time.January, 1, 0, 0, 0, 0, time.UTC))
+	otherDate := rd.Date(time.Date(1991, time.January, 1, 0, 0, 0, 0, time.UTC))
+	personnes := rd.Personnes{
+		1: {Id: 1, BasePersonne: rd.BasePersonne{Nom: "KUGLER", Prenom: "Benoit", Sexe: rd.SHomme, DateNaissance: born}},
+		2: {Id: 2, BasePersonne: rd.BasePersonne{Nom: "Kugler", Prenom: "Benoît", Sexe: rd.SHomme, DateNaissance: born}},
+		3: {Id: 3, BasePersonne: rd.BasePersonne{Nom: "KUGLER", Prenom: "Benoit", Sexe: rd.SFemme, DateNaissance: born}},
+		4: {Id: 4, BasePersonne: rd.BasePersonne{Nom: "KUGLER", Prenom: "Benoit", Sexe: rd.SHomme, DateNaissance: otherDate}},
+	}
+
+	want := []string{"duplicate profiles [1 2]: KUGLER Benoit (Homme), né(e) le 01/01/1990"}
+	if got := duplicateProfileWarnings(personnes); !reflect.DeepEqual(got, want) {
+		t.Errorf("duplicateProfileWarnings() = %#v, want %#v", got, want)
+	}
+	if got := warningsFromV1(baseV1{personnes: personnes}, migrationOptions{}); !reflect.DeepEqual(got, want) {
+		t.Errorf("warningsFromV1() = %#v, want %#v", got, want)
+	}
+}
+
 func TestCategorieFromV1(t *testing.T) {
 	cases := []struct {
 		builtin rd.BuiltinContrainte
