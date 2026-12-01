@@ -225,6 +225,37 @@
     <v-card subtitle="Activités" class="my-2" color="light-green-lighten-3">
       <v-card-text>
         <v-row justify="space-between">
+          <v-col cols="4">
+            <v-row v-if="showFraisACVE && props.camp.AtMDR">
+              <v-col align-self="center" class="text-center">
+                Matériel pédagogique MdR :
+                {{ Formatters.montant(props.resolved.MaterielMDR) }}
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col align-self="center">
+                <MontantField
+                  debounce
+                  label="Matériel pédagogique"
+                  v-model="inner.MaterielPeda"
+                  @update:model-value="update"
+                  hide-details
+                ></MontantField> </v-col
+            ></v-row>
+            <v-row>
+              <v-col align-self="center">
+                <MontantField
+                  debounce
+                  label="Sanitaire et pharmacie"
+                  v-model="inner.ProduitPharma"
+                  @update:model-value="update"
+                  hide-details
+                ></MontantField>
+              </v-col>
+            </v-row>
+          </v-col>
+          <v-divider vertical thickness="1"></v-divider>
+
           <v-col cols="6" align-self="center">
             <v-row v-for="(_, i) in inner.Activities" :key="i">
               <v-col>
@@ -292,36 +323,6 @@
                     </v-card>
                   </v-menu>
                 </v-btn-group>
-              </v-col>
-            </v-row>
-          </v-col>
-          <v-divider vertical thickness="1"></v-divider>
-          <v-col cols="4">
-            <v-row v-if="showFraisACVE && props.camp.AtMDR">
-              <v-col align-self="center" class="text-center">
-                Matériel pédagogique MdR :
-                {{ Formatters.montant(props.resolved.MaterielMDR) }}
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col align-self="center">
-                <MontantField
-                  debounce
-                  label="Matériel pédagogique"
-                  v-model="inner.MaterielPeda"
-                  @update:model-value="update"
-                  hide-details
-                ></MontantField> </v-col
-            ></v-row>
-            <v-row>
-              <v-col align-self="center">
-                <MontantField
-                  debounce
-                  label="Sanitaire et pharmacie"
-                  v-model="inner.ProduitPharma"
-                  @update:model-value="update"
-                  hide-details
-                ></MontantField>
               </v-col>
             </v-row>
           </v-col>
