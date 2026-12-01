@@ -68,6 +68,8 @@
       <VentilationsField
         v-model:currency="subrecord.Currency"
         v-model:montants="subrecord.Montants"
+        @update:currency="notif"
+        @update:montants="notif"
       ></VentilationsField>
     </v-col>
   </v-row>
@@ -79,10 +81,7 @@ import { useDisplay } from "vuetify";
 import {
   ModePaiementRecord,
   ModePaiementRecordLabels,
-  Ventilation,
-  VentilationLabels,
   AccountKind,
-  type Int,
 } from "../../logic/api.ts";
 import { type SubrecordModeOpt } from "../../logic/logic.ts";
 import { copy, selectItems } from "@/utils.ts";
@@ -105,22 +104,7 @@ const modeItems = selectItems(ModePaiementRecordLabels).filter(
   (m) => m.value != ModePaiementRecord.Helloasso,
 );
 
-const ventilationItems = selectItems(VentilationLabels);
-
 function notif() {
   emit("change", subrecord.value);
-}
-
-function addMontant() {
-  subrecord.value.Montants = (subrecord.value.Montants || []).concat({
-    Kind: Ventilation.Alimentation,
-    Cent: 0 as Int,
-  });
-  notif();
-}
-
-function removeMontant(i: number) {
-  subrecord.value.Montants!.splice(i, 1);
-  notif();
 }
 </script>
