@@ -418,17 +418,15 @@
             Total des pensions :
             {{ Formatters.montant(props.resolved.Pensions) }}
           </v-col>
-          <v-col align-self="center">
+          <v-col align-self="center" class="text-center">
             Total des dépenses :
             {{ Formatters.montant(props.resolved.Depenses) }}
           </v-col>
-          <v-col align-self="center" class="font-italic">
-            Participation aux frais de l'asso. :
-            {{ props.resolved.BilanPercentage }}%
-          </v-col>
           <v-col align-self="center" class="text-right pr-1">
             <v-chip label class="font-weight-bold mx-0">
-              Bilan : {{ Formatters.montant(props.resolved.Bilan) }}
+              Bilan : {{ Formatters.montant(props.resolved.Bilan) }} ({{
+                props.resolved.BilanPercentage
+              }}%)
             </v-chip>
           </v-col>
         </v-row>
