@@ -99,12 +99,12 @@
                 >
                 <v-row no-gutters>
                   <v-col>Nombre total d'équipiers : {{ camp.Equipiers }}</v-col>
-                  <v-col
+                  <v-col v-if="showFraisACVE"
                     >Nombre d'animateurs (au pair) : {{ camp.AuPairs }}</v-col
                   >
                 </v-row>
               </v-col>
-              <v-col cols="12" md="4">
+              <v-col cols="12" md="4" v-if="showFraisACVE">
                 <v-select
                   variant="underlined"
                   density="comfortable"
@@ -271,7 +271,12 @@
 
 <script lang="ts" setup>
 import { onMounted, ref } from "vue";
-import { controller, StateColors, StateIcons } from "../logic/logic";
+import {
+  controller,
+  showFraisACVE,
+  StateColors,
+  StateIcons,
+} from "../logic/logic";
 import {
   AccountACVE,
   AccountACVELabels,
