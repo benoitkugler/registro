@@ -47,6 +47,12 @@ type Asso struct {
 	// The acompte is always permitted.
 	RequireDemandePaiement bool
 
+	// DirecteursSendDocuments enables directeurs to notify families when they
+	// unlock the documents of a camp. When false, unlocking only sends a
+	// notification to the Centre, which then sends the documents from the
+	// backoffice.
+	DirecteursSendDocuments bool
+
 	// OnlinePayProvider selects the online payment gateway.
 	// It determines which credentials are loaded at startup when
 	// SupportOnlinePay is true.
@@ -132,10 +138,11 @@ var acve = Asso{
 		Adresse: [2]string{"Centre d'inscriptions - Natacha GROSDIDIER", "40 Rue du pin de Barjac - 07440 ALBOUSSIERE"},
 	},
 
-	AcomptePercent:         10,
-	RequireDemandePaiement: true,
-	OnlinePayProvider:      OnlinePayStripe,
-	SupportANCV:            true,
+	AcomptePercent:          10,
+	RequireDemandePaiement:  true,
+	DirecteursSendDocuments: false,
+	OnlinePayProvider:       OnlinePayStripe,
+	SupportANCV:             true,
 
 	RemisesHints: RemisesHints{
 		ParentEquipier: 30,
@@ -192,10 +199,11 @@ var repere = Asso{
 
 	ChequeSettings: ChequeSettings{}, // disabled
 
-	AcomptePercent:         10,
-	RequireDemandePaiement: false,
-	OnlinePayProvider:      OnlinePayPayrexx,
-	SupportANCV:            false,
+	AcomptePercent:          10,
+	RequireDemandePaiement:  false,
+	DirecteursSendDocuments: true,
+	OnlinePayProvider:       OnlinePayPayrexx,
+	SupportANCV:             false,
 
 	RemisesHints: RemisesHints{
 		ParentEquipier: 50,

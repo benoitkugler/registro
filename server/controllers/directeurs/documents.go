@@ -28,6 +28,9 @@ type DocumentsOut struct {
 	Ready     bool
 	ToShow    cps.DocumentsToShow
 	AskedDocs config.AskedDocs
+	// false for associations where the Centre sends the documents:
+	// unlocking then only notifies the Centre.
+	DirecteursSendDocuments bool
 	// à télécharger (n'inclut pas la lettre)
 	FilesToDownload []logic.PublicFile
 	CampDemandes    []DemandeDirecteur
@@ -93,9 +96,10 @@ func (ct *Controller) getDocuments(id cps.IdCamp) (DocumentsOut, error) {
 	}
 
 	out := DocumentsOut{
-		Ready:     camp.DocumentsReady,
-		ToShow:    camp.DocumentsToShow,
-		AskedDocs: ct.asso.AskedDocs,
+		Ready:                   camp.DocumentsReady,
+		ToShow:                  camp.DocumentsToShow,
+		AskedDocs:               ct.asso.AskedDocs,
+		DirecteursSendDocuments: ct.asso.DirecteursSendDocuments,
 	}
 	for _, link := range toDownload {
 		if link.IsLettre {
@@ -822,8 +826,8 @@ func (ct *Controller) DocumentsUnlockAndSend(c echo.Context) error {
 	return utils.StreamJSON(c.Response(), it)
 }
 
+// send to every dossier with an inscrit, or just notify the centre
 func (ct *Controller) unlockAndSendDocuments(host string, idCamp cps.IdCamp) (iter.Seq2[backoffice.SendProgress, error], error) {
-	// send to every dossier with an inscrit
 	camp, err := cps.LoadCamp(ct.db, idCamp)
 	if err != nil {
 		return nil, err
@@ -836,6 +840,15 @@ func (ct *Controller) unlockAndSendDocuments(host string, idCamp cps.IdCamp) (it
 		return nil, utils.SQLError(err)
 	}
 
+	if !ct.asso.DirecteursSendDocuments {
+		// the Centre will send the documents from the backoffice :
+		// only notify it that the directeur has finished editing them
+		return func(yield func(backoffice.SendProgress, error) bool) {
+			err := ct.notifieDocumentsPrets(host, camp.Camp)
+			yield(backoffice.SendProgress{Current: 1, Total: 1}, err)
+		}, nil
+	}
+
 	dossiers := utils.NewSet[ds.IdDossier]()
 	for _, part := range camp.Participants(true) {
 		dossiers.Add(part.Participant.IdDossier)
@@ -843,4 +856,22 @@ func (ct *Controller) unlockAndSendDocuments(host string, idCamp cps.IdCamp) (it
 	idDossiers := dossiers.Keys()
 
 	return backoffice.SendDocumentsCamp(ct.db, ct.key, ct.asso, ct.smtp, host, backoffice.SendDocumentsCampIn{IdCamp: idCamp, IdDossiers: idDossiers})
+}
+
+// notifieDocumentsPrets sends a single mail to the Centre, which is then
+// responsible for sending the camp documents from the backoffice.
+func (ct *Controller) notifieDocumentsPrets(host string, camp cps.Camp) error {
+	url := utils.BuildUrl(host, "/backoffice/inscriptions", utils.QP("tab", "doss"))
+	body, err := mails.NotifieDocumentsPrets(ct.asso, camp.Label(), url)
+	if err != nil {
+		return err
+	}
+	subject := fmt.Sprintf("Documents du séjour %s à envoyer", camp.Label())
+	return mails.NewMailer(ct.smtp, ct.asso.MailsSettings).SendMail(
+		ct.asso.ContactMail,
+		subject,
+		body,
+		nil,
+		nil,
+	)
 }

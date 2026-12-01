@@ -28,4 +28,7 @@ func TestAsso(t *testing.T) {
 	if !acve.SupportANCV || repere.SupportANCV {
 		t.Fatal("ANCV payment should be enabled only for ACVE")
 	}
+	if !repere.DirecteursSendDocuments || acve.DirecteursSendDocuments {
+		t.Fatal("directeur document sending should be enabled only for Repère")
+	}
 }

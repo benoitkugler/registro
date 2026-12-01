@@ -41,6 +41,7 @@ var (
 	notifieMessageDirecteursT   *template.Template
 	notifieMessageFondsSoutienT *template.Template
 	notifieComptableT           *template.Template
+	notifieDocumentsPretsT      *template.Template
 )
 
 func init() {
@@ -67,6 +68,7 @@ func init() {
 	notifieMessageDirecteursT = parseTemplate("templates/notifieMessageDirecteurs.html")
 	notifieMessageFondsSoutienT = parseTemplate("templates/notifieMessageFondsSoutien.html")
 	notifieComptableT = parseTemplate("templates/notifieComptable.html")
+	notifieDocumentsPretsT = parseTemplate("templates/notifieDocumentsPrets.html")
 }
 
 func parseTemplate(templateFile string) *template.Template {
@@ -667,6 +669,28 @@ func NotifieComptable(cfg config.Asso, responsable, campLabel, dossierURL string
 		EspacePersoButtonLabel: "OUVRIR LE DOSSIER",
 	}
 	return render(notifieComptableT, args)
+}
+
+// NotifieDocumentsPrets notifies the Centre that a directeur has finished
+// editing the documents of a camp and that they can now be sent.
+func NotifieDocumentsPrets(cfg config.Asso, campLabel, backofficeURL string) (string, error) {
+	args := struct {
+		champsCommuns
+		CampLabel              string
+		EspacePersoURL         string
+		EspacePersoButtonLabel string
+	}{
+		champsCommuns: champsCommuns{
+			Title:       "Documents à envoyer",
+			Salutations: Contact{}.Salutations(),
+			Asso:        cfg,
+			Signature:   mailAuto,
+		},
+		CampLabel:              campLabel,
+		EspacePersoURL:         backofficeURL,
+		EspacePersoButtonLabel: "OUVRIR LE BACKOFFICE",
+	}
+	return render(notifieDocumentsPretsT, args)
 }
 
 // func NewRenvoieLienJoomeo(lien, login, password string) (string, error) {

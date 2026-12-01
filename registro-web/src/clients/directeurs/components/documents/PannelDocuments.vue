@@ -247,8 +247,15 @@
   <v-dialog v-model="showSendDialog" max-width="800px">
     <v-card title="Confirmer l'envoi des documents">
       <v-card-text>
-        Les documents suivants seront disponibles sur l'espace de suivi, et un
-        mail de notification sera envoyé aux familles.
+        <p v-if="data?.DirecteursSendDocuments === false">
+          Les documents suivants seront disponibles sur l'espace de suivi, et un
+          mail sera envoyé au centre pour l'informer qu'ils peuvent être
+          envoyés.
+        </p>
+        <p v-else>
+          Les documents suivants seront disponibles sur l'espace de suivi, et un
+          mail de notification sera envoyé aux familles.
+        </p>
 
         <div class="mt-2 text-center">
           <v-chip
@@ -273,7 +280,11 @@
           @click="unlockAndSendDocuments"
           prepend-icon="mdi-email-arrow-right"
         >
-          Débloquer et notifier</v-btn
+          {{
+            data?.DirecteursSendDocuments === false
+              ? "Débloquer et notifier le centre"
+              : "Débloquer et notifier les familles"
+          }}</v-btn
         >
       </v-card-actions>
     </v-card>
@@ -503,6 +514,10 @@ async function unlockAndSendDocuments() {
   sendingProgress.value = null;
   showSendDialog.value = false;
   if (data.value) data.value.Ready = true;
-  controller.showMessage("Notifications envoyées avec succès.");
+  controller.showMessage(
+    data.value?.DirecteursSendDocuments === false
+      ? "Notification envoyée au centre avec succès."
+      : "Notifications envoyées aux familles avec succès.",
+  );
 }
 </script>

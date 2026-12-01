@@ -22,6 +22,18 @@ func TestNotifieComptable(t *testing.T) {
 	tu.Write(t, "NotifieComptable.html", []byte(html))
 }
 
+func TestNotifieDocumentsPrets(t *testing.T) {
+	asso, _ := loadEnv(t)
+
+	html, err := NotifieDocumentsPrets(asso, "Séjour été 2026",
+		"http://test.fr/backoffice/inscriptions?tab=doss")
+	tu.AssertNoErr(t, err)
+	tu.Assert(t, strings.Contains(html, "Le directeur du séjour Séjour été 2026 a terminé"))
+	tu.Assert(t, strings.Contains(html, "qui peuvent être envoyés."))
+	tu.Assert(t, strings.Contains(html, "http://test.fr/backoffice/inscriptions?tab=doss"))
+	tu.Write(t, "NotifieDocumentsPrets.html", []byte(html))
+}
+
 func TestNotifieMessage(t *testing.T) {
 	asso, _ := loadEnv(t)
 

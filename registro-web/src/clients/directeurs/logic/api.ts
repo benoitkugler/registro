@@ -72,6 +72,7 @@ export interface DocumentsOut {
   Ready: boolean;
   ToShow: DocumentsToShow;
   AskedDocs: AskedDocs;
+  DirecteursSendDocuments: boolean;
   FilesToDownload: PublicFile[] | null;
   CampDemandes: DemandeDirecteur[] | null;
   HasLettre: boolean;

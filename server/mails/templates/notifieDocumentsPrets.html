@@ -1,0 +1,20 @@
+{{ define "content" }}
+
+<table cellpadding="0">
+  <tr>
+    <td>
+      Le directeur du séjour {{ .CampLabel }} a terminé d'éditer ses documents,
+      qui peuvent être envoyés.
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <br />
+      Vous pouvez les envoyer en cliquant sur le bouton :
+    </td>
+  </tr>
+  <tr>
+    <td>{{ template "espacePersoButton" . }}</td>
+  </tr>
+</table>
+{{ end }}

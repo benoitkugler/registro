@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"registro/config"
+	"registro/controllers/backoffice"
 	filesAPI "registro/controllers/files"
 	cps "registro/sql/camps"
 	ds "registro/sql/dossiers"
@@ -55,6 +56,23 @@ func TestDocuments(t *testing.T) {
 
 	ct, err := NewController(db.DB, "", "", files.NewFileSystem(os.TempDir()), smtp, asso, config.Immich{})
 	tu.AssertNoErr(t, err)
+
+	t.Run("DirecteursSendDocuments setting", func(t *testing.T) {
+		original := ct.asso.DirecteursSendDocuments
+		defer func() {
+			ct.asso.DirecteursSendDocuments = original
+		}()
+
+		ct.asso.DirecteursSendDocuments = false
+		docs, err := ct.getDocuments(camp.Id)
+		tu.AssertNoErr(t, err)
+		tu.Assert(t, !docs.DirecteursSendDocuments)
+
+		ct.asso.DirecteursSendDocuments = true
+		docs, err = ct.getDocuments(camp.Id)
+		tu.AssertNoErr(t, err)
+		tu.Assert(t, docs.DirecteursSendDocuments)
+	})
 
 	t.Run("CarteId request setting", func(t *testing.T) {
 		originalReq := ct.asso.AskedDocs
@@ -266,4 +284,40 @@ func TestReview(t *testing.T) {
 	})
 	tu.AssertNoErr(t, err)
 	tu.Assert(t, out.Notif == CompletionMailSent)
+}
+
+func TestUnlockAndSendDocumentsDisabled(t *testing.T) {
+	db := tu.NewTestDB(t, "../../migrations/create_1_tables.sql",
+		"../../migrations/create_2_json_funcs.sql", "../../migrations/create_3_constraints.sql",
+		"../../migrations/init.sql")
+	defer db.Remove()
+
+	asso, smtp := loadEnv(t)
+	asso.DirecteursSendDocuments = false
+
+	camp, err := cps.Camp{IdTaux: 1}.Insert(db)
+	tu.AssertNoErr(t, err)
+	personne, err := pr.Personne{Identite: pr.Identite{Mail: "dummy@free.fr", Prenom: "Benoit", Nom: "Dupont"}}.Insert(db)
+	tu.AssertNoErr(t, err)
+	dossier, err := ds.Dossier{IdTaux: 1, IdResponsable: personne.Id}.Insert(db)
+	tu.AssertNoErr(t, err)
+	_, err = cps.Participant{IdPersonne: personne.Id, IdCamp: camp.Id, IdDossier: dossier.Id, IdTaux: 1, Statut: cps.Inscrit}.Insert(db)
+	tu.AssertNoErr(t, err)
+
+	ct, err := NewController(db.DB, "", "", files.NewFileSystem(os.TempDir()), smtp, asso, config.Immich{})
+	tu.AssertNoErr(t, err)
+
+	it, err := ct.unlockAndSendDocuments("localhost:1323", camp.Id)
+	tu.AssertNoErr(t, err)
+	var progress []backoffice.SendProgress
+	for p, err := range it {
+		tu.AssertNoErr(t, err)
+		progress = append(progress, p)
+	}
+	tu.Assert(t, len(progress) == 1)
+	tu.Assert(t, progress[0].Current == 1 && progress[0].Total == 1)
+
+	updated, err := cps.SelectCamp(db.DB, camp.Id)
+	tu.AssertNoErr(t, err)
+	tu.Assert(t, updated.DocumentsReady)
 }
