@@ -78,7 +78,7 @@ func (ct *Controller) Load(c echo.Context) error {
 type Data struct {
 	Dossier                    logic.DossierExt
 	DocumentsToReadOrFillCount int // number to read or fill (including fiche sanitaires and vaccins)
-	AssoTitle                  string
+	AssoName                   string
 	MailCentre                 string
 	PaiementSettings           PaiementSettings
 	SupportsAidesExt           bool
@@ -125,13 +125,13 @@ func (ct *Controller) load(id ds.IdDossier) (Data, error) {
 	return Data{
 		Dossier:                    dossier.Publish(ct.key, ct.asso.AcomptePercent),
 		DocumentsToReadOrFillCount: documents.NewCount,
-		AssoTitle:                  ct.asso.Title,
+		AssoName:                   ct.asso.Name,
 		MailCentre:                 ct.asso.ContactMail,
 		PaiementSettings: PaiementSettings{
 			VirementCode:     backoffice.OffuscateurVirements.Mask(id),
 			BankAccounts:     ct.asso.BankAccounts,
 			SupportOnlinePay: ct.asso.SupportOnlinePay,
-			Cheques:          ct.asso.ChequeSettings,
+			Cheques:          ct.asso.Cheques,
 		},
 		SupportsAidesExt:      ct.asso.SupportBonsCAF,
 		RequiredPaiementState: dossier.PaiementMode(ct.asso.AcomptePercent, ct.asso.RequireDemandePaiement),
@@ -217,7 +217,7 @@ func (ct *Controller) notifieMessageByMail(host string, idDossier ds.IdDossier, 
 		if err != nil {
 			return err
 		}
-		mailFondsSoutien := ct.asso.MailsSettings.FondsSoutien
+		mailFondsSoutien := ct.asso.MailsSettings.FondsSoutienMail
 		err = mails.NewMailer(ct.smtp, ct.asso.MailsSettings).SendMail(mailFondsSoutien, "Nouveau message", html, nil, nil)
 		if err != nil {
 			return err

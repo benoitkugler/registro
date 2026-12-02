@@ -3,7 +3,7 @@
     <v-card-text>
       Cette page regroupe toutes les informations liées à votre inscription et
       vous permet d'interagir avec les directeurs de séjour et l'association
-      {{ props.assoTitle }}, en utilisant le fil de messages. <br /><br />
+      {{ props.assoName }}, en utilisant le fil de messages. <br /><br />
 
       Cet espace évoluera au fil de l'inscription, et vous donnera accès au
       suivi de votre demande:
@@ -65,7 +65,7 @@
 import { useDisplay } from "vuetify";
 
 const props = defineProps<{
-  assoTitle: string;
+  assoName: string;
   mailCentre: string;
 }>();
 

@@ -48,7 +48,7 @@ type StartANCVPaymentOut struct {
 // ensuite validé par le bénéficiaire sur son application ; la transaction est
 // enregistrée dans [HandleANCVPaymentNotification].
 func (ct *Controller) StartANCVPayment(c echo.Context) error {
-	if !ct.asso.SupportANCV || ct.ancvClient == nil {
+	if !ct.asso.SupportANCVConnect || ct.ancvClient == nil {
 		return errors.New("Le paiement par Chèque-Vacances Connect n'est pas disponible.")
 	}
 
@@ -114,7 +114,7 @@ type ANCVPaymentStatusOut struct {
 // polls this lightweight endpoint instead of assuming success from the
 // PROCESSING state returned by StartANCVPayment.
 func (ct *Controller) GetANCVPaymentStatus(c echo.Context) error {
-	if !ct.asso.SupportANCV || ct.ancvClient == nil {
+	if !ct.asso.SupportANCVConnect || ct.ancvClient == nil {
 		return errors.New("Le paiement par Chèque-Vacances Connect n'est pas disponible.")
 	}
 	idDossier, err := crypto.DecryptID[ds.IdDossier](ct.key, c.QueryParam("token"))

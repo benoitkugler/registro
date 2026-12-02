@@ -217,7 +217,7 @@ func (ct *Controller) loadMessages(idCamp cps.IdCamp) (Messages, error) {
 	out := Messages{
 		Dossiers:           make(map[ds.IdDossier]DossierPersonnes),
 		ComptaContactLabel: ct.asso.ComptaContactLabel,
-		ComptaContactMail:  ct.asso.MailsSettings.NotificationFromDirecteur,
+		ComptaContactMail:  ct.asso.MailsSettings.ComptaNotificationMail,
 	}
 	for idDossier := range dossiers.Dossiers {
 		dossier := dossiers.For(idDossier)
@@ -338,7 +338,7 @@ func (ct *Controller) notifieComptable(host string, idCamp cps.IdCamp, idDossier
 	if err != nil {
 		return err
 	}
-	return mails.NewMailer(ct.smtp, ct.asso.MailsSettings).SendMail(ct.asso.MailsSettings.NotificationFromDirecteur, "Dossier à examiner", body, nil, nil)
+	return mails.NewMailer(ct.smtp, ct.asso.MailsSettings).SendMail(ct.asso.MailsSettings.ComptaNotificationMail, "Dossier à examiner", body, nil, nil)
 }
 
 type CreateMessageIn struct {
@@ -522,9 +522,9 @@ func (ct *Controller) exportListeParticipants(user cps.IdCamp) ([]byte, string, 
 		})
 	}
 
-	showNationnaliteSuisse := ct.asso.AskNationnalite
+	showNationaliteSuisse := ct.asso.AskNationalite
 	content, err := sheets.ListeParticipantsCamp(camp.Camp, participants, dossiers,
-		participantToGroupe, participantToFiches, sheetsForm, showNationnaliteSuisse)
+		participantToGroupe, participantToFiches, sheetsForm, showNationaliteSuisse)
 	if err != nil {
 		return nil, "", err
 	}

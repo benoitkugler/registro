@@ -22,7 +22,7 @@ export interface NullBool {
 // registro/config.BankAccount
 export interface BankAccount {
   Owner: string;
-  Name: string;
+  Label: string;
   IBAN: string;
 }
 // registro/controllers/backoffice.AidesCreateIn
@@ -1131,6 +1131,7 @@ export interface InscriptionParticipant {
   Sexe: Sexe;
   Nationnalite: Nationnalite;
   Mail: string;
+  AllergiesAlimentaires: boolean;
   IsDoublon: boolean;
 }
 // registro/sql/inscriptions.InscriptionParticipants

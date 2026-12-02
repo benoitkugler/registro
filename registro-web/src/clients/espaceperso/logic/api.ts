@@ -16,12 +16,12 @@ export type Time = string & { __opaque__: "Time" };
 // registro/config.BankAccount
 export interface BankAccount {
   Owner: string;
-  Name: string;
+  Label: string;
   IBAN: string;
 }
 // registro/config.ChequeSettings
 export interface ChequeSettings {
-  IsValid: boolean;
+  Enabled: boolean;
   Ordre: string;
   Adresse: Ar2_string;
 }
@@ -39,7 +39,7 @@ export interface Charte {
 export interface Data {
   Dossier: DossierExt;
   DocumentsToReadOrFillCount: Int;
-  AssoTitle: string;
+  AssoName: string;
   MailCentre: string;
   PaiementSettings: PaiementSettings;
   SupportsAidesExt: boolean;

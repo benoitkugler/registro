@@ -17,12 +17,12 @@ export interface NullBool {
 // registro/config.ConfigInscription
 export interface ConfigInscription {
   SupportBonsCAF: boolean;
-  SupportANCV: boolean;
+  ShowANCV: boolean;
   SupportOnlinePay: boolean;
-  EmailRetraitMedia: string;
+  EmailRetraitPhotos: string;
   ShowFondSoutien: boolean;
   ShowCharteConduite: boolean;
-  AskNationnalite: boolean;
+  AskNationalite: boolean;
   ShowInscriptionRapide: boolean;
   ShowAutorisationVehicules: boolean;
   ShowAnnulationConditions: boolean;
@@ -30,8 +30,8 @@ export interface ConfigInscription {
 }
 // registro/config.RemisesHints
 export interface RemisesHints {
-  ParentEquipier: Int;
-  AutresInscrits: Int;
+  Equipier: Int;
+  Famille: Int;
 }
 // registro/controllers/inscriptions.CampExt
 export interface CampExt {

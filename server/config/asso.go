@@ -11,61 +11,100 @@ import (
 	ds "registro/sql/dossiers"
 )
 
+// Asso holds the association-specific configuration selected at startup by
+// [NewAsso] from the ASSO environment variable.
+//
+// Some fields describe the association identity and visual theme, others
+// control business rules, payment capabilities, mail routing, and the
+// inscription UI. Fields inherited from [ConfigInscription] are exposed to the
+// public inscription frontend: several of them only control display or are
+// client-side checks that are not enforced by the server inscription validation.
 type Asso struct {
-	ID string // "acve" or "repere"
+	// ID identifies the association configuration ("acve" or "repere").
+	// It also selects association-specific assets and a few business branches.
+	ID string
 
-	Title, Infos string // used in documents footer
+	// Name is the association display name, used in PDF bodies, mail
+	// headers/footers, and the espaceperso presentation.
+	Name string
+	// FooterInfos is the legal/footer text shown in PDF and mail footers.
+	FooterInfos string
 
-	Icon            string       // included as image src attribute
-	BackgroundColor template.CSS // included as background-color
-	TextColor       template.CSS // included as color, should have contrast with [BackgroundColor]
-	AccentColor     template.CSS // included as background-color for buttons
+	// Logo is the logo filename resolved under the PDF assets directory and
+	// used as an image source in generated PDFs.
+	Logo string
+	// BackgroundColor is used as a CSS background-color in PDF and mail headers.
+	BackgroundColor template.CSS
+	// TextColor is used as a CSS color in PDF and mail headers; it should
+	// contrast with [Asso.BackgroundColor].
+	TextColor template.CSS
+	// AccentColor is used as the mail button background and as a border accent
+	// in PDFs.
+	AccentColor template.CSS
 
-	// Used as default right header.
-	// Also used in "Lettre aux parents" if UseCoordCentre is true, and as contact in espaceperso
+	// ContactNom, ContactTel and ContactMail are the association contact
+	// coordinates used in PDF headers. When a LettreDirecteur uses the centre
+	// coordinates (UseCoordCentre), they are used as the sender block.
+	// ContactMail is also the espaceperso contact address and an operational
+	// recipient for some notifications. ContactNom and ContactTel are not used
+	// in espaceperso.
 	ContactNom, ContactTel, ContactMail string
 
-	// Dénomination du contact notifié depuis l'espace directeur,
-	// utilisée pour le libellé du bouton (ex: "le comptable", "le centre").
+	// ComptaContactLabel is the human label shown in the director space for the
+	// contact notified about compta/dossier review (e.g. "le comptable",
+	// "le centre"). The matching address is [MailsSettings.ComptaNotificationMail].
 	ComptaContactLabel string
 
-	// ComptaCurrency is the fixed, association-wide currency
-	// used by the compta configuration costs.
+	// ComptaCurrency is the fixed, association-wide currency used by the
+	// compta configuration and budget amounts. It does not control camp or
+	// dossier prices.
 	ComptaCurrency ds.Currency
 
 	MailsSettings MailsSettings
 
-	BankAccounts   []BankAccount  // displayed in espace perso
-	ChequeSettings ChequeSettings // nil for disabled
+	// BankAccounts are the bank accounts displayed in espaceperso and
+	// backoffice payment instructions. IBANs are filled at startup from
+	// ASSO_BANK_IBAN, in the same order as this slice.
+	BankAccounts []BankAccount
+	// Cheques configures cheque payment instructions. The zero value disables
+	// cheque payments.
+	Cheques ChequeSettings
 
-	// AcomptePercent is the percentage of the camp price
-	// asked as a deposit for camps with Camp.DemandeAcompte.
+	// AcomptePercent is the percentage of the camp base price asked as a
+	// deposit for camps with Camp.DemandeAcompte.
 	AcomptePercent int
 
-	// RequireDemandePaiement blocks the total paiement in espaceperso
-	// until a DemandePaiement event has been sent for the dossier.
-	// The acompte is always permitted.
+	// RequireDemandePaiement blocks the total payment in espaceperso until a
+	// DemandePaiement event has been sent for the dossier. Deposits remain
+	// allowed when applicable.
 	RequireDemandePaiement bool
 
 	// DirecteursSendDocuments enables directeurs to notify families when they
 	// unlock the documents of a camp. When false, unlocking only sends a
-	// notification to the Centre, which then sends the documents from the
+	// notification to the centre, which then sends the documents from the
 	// backoffice.
 	DirecteursSendDocuments bool
 
-	// OnlinePayProvider selects the online payment gateway.
-	// It determines which credentials are loaded at startup when
-	// SupportOnlinePay is true.
+	// OnlinePayProvider selects the online payment gateway. It is used at
+	// startup only when [ConfigInscription.SupportOnlinePay] is true.
 	OnlinePayProvider OnlinePayProvider
 
-	// SupportANCV enables payment through ANCV (Chèque-Vacances Connect),
-	// integrated directly and independently of [SupportOnlinePay].
-	SupportANCV bool
+	// SupportANCVConnect enables payment through ANCV (Chèque-Vacances Connect). It is
+	// integrated directly and independently of online card payment and of
+	// [ConfigInscription.ShowANCV], which only controls the inscription form.
+	SupportANCVConnect bool
 
+	// RemisesHints provides suggested discount percentages used by the
+	// backoffice remise estimator. They are hints, not automatically applied
+	// discounts.
 	RemisesHints RemisesHints
 
+	// AskedDocs configures which participant documents are requested.
 	AskedDocs AskedDocs
 
+	// ConfigInscription contains inscription form settings exposed to the
+	// public inscription frontend. Some of them only control display or are
+	// client-side checks.
 	ConfigInscription
 }
 
@@ -77,38 +116,78 @@ const (
 	OnlinePayPayrexx OnlinePayProvider = "payrexx"
 )
 
+// AskedDocs configures document requests added to enrolled participants.
 type AskedDocs struct {
-	// FicheSanitaireMajeurs requests a fiche sanitaire (and vaccins)
-	// for every participant, regardless of age.
+	// FicheSanitaireMajeurs also requests a fiche sanitaire (and vaccins) for
+	// participants aged 18 or older. Participants under 18 always require one.
 	FicheSanitaireMajeurs bool
 
 	// CarteId requests a Carte d'identité/Passeport for enrolled participants.
 	CarteId bool
 }
 
+// BankAccount describes a bank account displayed in payment instructions.
+// IBAN is loaded from ASSO_BANK_IBAN by [NewAsso].
 type BankAccount struct {
-	Owner, Name, IBAN string
+	// Owner is the account holder name.
+	Owner string
+	// Label is a short account description shown in the UI, for example
+	// "Compte en euros (EUR)".
+	Label string
+	// IBAN is the account IBAN, injected at startup from ASSO_BANK_IBAN.
+	IBAN string
 }
 
+// ConfigInscription contains inscription form settings exposed to the public
+// inscription frontend. Boolean flags whose name starts with Show/Ask control
+// display; some of them are only client-side checks and are not enforced by
+// the server inscription validation. The Support* flags also have a server or
+// espaceperso effect, as documented on each field.
 type ConfigInscription struct {
-	SupportBonsCAF              bool // if true, displayed in inscription form and activates Aides on espaceperso
-	SupportANCV                 bool // if true, displayed in inscription form
-	SupportOnlinePay            bool // if true, displayed in inscription and activated on espaceperso
-	EmailRetraitMedia           string
-	ShowFondSoutien             bool // if true, displayed in inscription form
-	ShowCharteConduite          bool // if true, displayed in inscription form
-	AskNationnalite             bool // if true, displayed for participants in inscription form
-	ShowInscriptionRapide       bool // if true, displays a bar in inscription form
-	ShowAutorisationVehicules   bool // if true, displays an autorisation checkbox in inscription form
-	ShowAnnulationConditions    bool // if true, displays a warning in inscription form (step 3)
-	RequireResponsabiliteCivile bool // if true, a checkbox must be checked
+	// SupportBonsCAF displays CAF information in the inscription form and
+	// enables external aids ("justificatifs en attente") in espaceperso.
+	SupportBonsCAF bool
+	// ShowANCV displays ANCV payment information in the inscription form.
+	// Actual online ANCV payments are gated by [Asso.SupportANCV].
+	ShowANCV bool
+	// SupportOnlinePay displays online payment in the inscription form and
+	// activates online payment in espaceperso.
+	SupportOnlinePay bool
+	// EmailRetraitPhotos is the contact email shown in the inscription form
+	// for requesting removal of published photos/videos.
+	EmailRetraitPhotos string
+	// ShowFondSoutien displays the fonds de soutien option in the inscription
+	// form. The submitted DemandeFondSoutien value is independent of this flag.
+	ShowFondSoutien bool
+	// ShowCharteConduite displays the charte acceptance checkbox in the
+	// inscription form. Acceptance is checked client-side only and is not
+	// stored or validated by the server.
+	ShowCharteConduite bool
+	// AskNationalite displays participant nationality in the inscription form
+	// and enables the nationality columns in participant exports.
+	AskNationalite bool
+	// ShowInscriptionRapide displays the quick inscription bar in the
+	// inscription form.
+	ShowInscriptionRapide bool
+	// ShowAutorisationVehicules displays the vehicle authorisation checkbox in
+	// the inscription form. Acceptance is checked client-side only and is not
+	// stored or validated by the server.
+	ShowAutorisationVehicules bool
+	// ShowAnnulationConditions displays cancellation information in the
+	// inscription form (step 3). The displayed percentages are hard-coded in
+	// the frontend and are not configurable here.
+	ShowAnnulationConditions bool
+	// RequireResponsabiliteCivile requires the responsabilité civile checkbox
+	// in the inscription form. Acceptance is checked client-side only and is
+	// not stored or validated by the server.
+	RequireResponsabiliteCivile bool
 }
 
 var acve = Asso{
 	ID: "acve",
 
-	Title: "ACVE",
-	Infos: "Association loi 1901 - N° Siret: 781 875 851 00037 - Jeunesse et Sport : 026ORG0163",
+	Name:        "ACVE",
+	FooterInfos: "Association loi 1901 - N° Siret: 781 875 851 00037 - Jeunesse et Sport : 026ORG0163",
 
 	ContactNom:  "ACVE - Centre d'inscriptions",
 	ContactTel:  "04 75 22 03 95",
@@ -118,22 +197,22 @@ var acve = Asso{
 
 	ComptaCurrency: ds.Euros,
 
-	Icon:            "logo_acve.png",
+	Logo:            "logo_acve.png",
 	BackgroundColor: "#b8dbf1", // rgb(184, 219, 241)
 	TextColor:       "#000000",
 	AccentColor:     "#feee00",
 
 	MailsSettings: MailsSettings{
-		AssoName:            "ACVE",
+		SenderName:          "ACVE",
 		Unsubscribe:         "contact@acve.asso.fr",
 		ReplyTo:             "inscriptions@acve.asso.fr",
 		SignatureMailCentre: "Pour le centre d'inscriptions, <br /> Marie-Pierre BUFFET",
 	},
 
-	BankAccounts: []BankAccount{{Name: "Crédit Mutuel (FR)"}},
+	BankAccounts: []BankAccount{{Label: "Crédit Mutuel (FR)"}},
 
-	ChequeSettings: ChequeSettings{
-		IsValid: true,
+	Cheques: ChequeSettings{
+		Enabled: true,
 		Ordre:   "ACVE",
 		Adresse: [2]string{"Centre d'inscriptions - Natacha GROSDIDIER", "40 Rue du pin de Barjac - 07440 ALBOUSSIERE"},
 	},
@@ -142,11 +221,11 @@ var acve = Asso{
 	RequireDemandePaiement:  true,
 	DirecteursSendDocuments: false,
 	OnlinePayProvider:       OnlinePayStripe,
-	SupportANCV:             true,
+	SupportANCVConnect:      true,
 
 	RemisesHints: RemisesHints{
-		ParentEquipier: 30,
-		AutresInscrits: 15,
+		Equipier: 30,
+		Famille:  15,
 	},
 
 	AskedDocs: AskedDocs{
@@ -155,12 +234,14 @@ var acve = Asso{
 	},
 
 	ConfigInscription: ConfigInscription{
-		SupportBonsCAF: true, SupportANCV: true,
-		SupportOnlinePay:            true,
-		EmailRetraitMedia:           "contact@acve.asso.fr",
+		SupportBonsCAF:   true,
+		ShowANCV:         true,
+		SupportOnlinePay: true,
+
+		EmailRetraitPhotos:          "contact@acve.asso.fr",
 		ShowFondSoutien:             false,
 		ShowCharteConduite:          false,
-		AskNationnalite:             false,
+		AskNationalite:              false,
 		ShowInscriptionRapide:       true,
 		ShowAutorisationVehicules:   true,
 		ShowAnnulationConditions:    false,
@@ -171,8 +252,8 @@ var acve = Asso{
 var repere = Asso{
 	ID: "repere",
 
-	Title: "Repère",
-	Infos: "2026",
+	Name:        "Repère",
+	FooterInfos: "2026",
 
 	ContactNom:  "Repère - Centre d'inscriptions",
 	ContactTel:  "+41 79 334 15 04",
@@ -182,32 +263,35 @@ var repere = Asso{
 
 	ComptaCurrency: ds.FrancsSuisse,
 
-	Icon: "logo_repere.png",
+	Logo: "logo_repere.png",
 	// couleurs extraites de https://asso-repere.ch
 	BackgroundColor: "#216442", // vert foncé
 	TextColor:       "#bdd4e8", // bleu clair
 	AccentColor:     "#ebba02", // jaune
 
 	MailsSettings: MailsSettings{
-		AssoName:            "Repère",
+		SenderName:          "Repère",
 		Unsubscribe:         "info@lerepere.ch",
 		ReplyTo:             "info@lerepere.ch",
 		SignatureMailCentre: "L'équipe Repère",
 	},
 
-	BankAccounts: []BankAccount{{Owner: "ASSOCIATION REPERE", Name: "Compte en euros (EUR)"}, {Owner: "ASSOCIATION REPERE", Name: "Compte en francs suisses (CHF)"}},
+	BankAccounts: []BankAccount{
+		{Owner: "ASSOCIATION REPERE", Label: "Compte en euros (EUR)"},
+		{Owner: "ASSOCIATION REPERE", Label: "Compte en francs suisses (CHF)"},
+	},
 
-	ChequeSettings: ChequeSettings{}, // disabled
+	Cheques: ChequeSettings{}, // disabled
 
 	AcomptePercent:          10,
 	RequireDemandePaiement:  false,
 	DirecteursSendDocuments: true,
 	OnlinePayProvider:       OnlinePayPayrexx,
-	SupportANCV:             false,
+	SupportANCVConnect:      false,
 
 	RemisesHints: RemisesHints{
-		ParentEquipier: 50,
-		AutresInscrits: 10,
+		Equipier: 50,
+		Famille:  10,
 	},
 
 	AskedDocs: AskedDocs{
@@ -216,12 +300,14 @@ var repere = Asso{
 	},
 
 	ConfigInscription: ConfigInscription{
-		SupportBonsCAF: false, SupportANCV: false,
-		SupportOnlinePay:            false,
-		EmailRetraitMedia:           "webmaster@lerepere.ch",
+		SupportBonsCAF:   false,
+		ShowANCV:         false,
+		SupportOnlinePay: false,
+
+		EmailRetraitPhotos:          "webmaster@lerepere.ch",
 		ShowFondSoutien:             true,
 		ShowCharteConduite:          true,
-		AskNationnalite:             true,
+		AskNationalite:              true,
 		ShowInscriptionRapide:       true, // false pour la première année, actif maintenant
 		ShowAutorisationVehicules:   false,
 		ShowAnnulationConditions:    true,
@@ -229,40 +315,62 @@ var repere = Asso{
 	},
 }
 
+// ChequeSettings configures cheque payment instructions. The zero value
+// disables cheque payments.
 type ChequeSettings struct {
-	IsValid bool
-	Ordre   string
-	Adresse [2]string // nom - adresse
+	// Enabled reports whether cheque payment is available.
+	Enabled bool
+	// Ordre is the payee name written on the cheque ("à l'ordre de ...").
+	Ordre string
+	// Adresse contains two free-form display lines for the cheque destination.
+	Adresse [2]string
 }
 
+// RemisesHints provides suggested discount percentages used by the backoffice
+// remise estimator. They are hints, not automatically applied discounts.
 type RemisesHints struct {
-	ParentEquipier int // in %
-	AutresInscrits int // in %
+	// Equipier is the suggested discount percentage for a participant whose
+	// close family member is an adult équipier on the camp.
+	Equipier int
+	// Famille is the suggested discount percentage per participant when several
+	// participants from the same family are registered.
+	Famille int
 }
 
+// MailsSettings configures mail sender metadata and operational recipients.
+// Addresses marked as env-filled are injected by [NewAsso].
 type MailsSettings struct {
-	AssoName            string // used in adress and as object prefix
-	Unsubscribe         string // used in 'List-Unsubscribe' header
-	ReplyTo             string // Adresse à laquelle répondre
+	// SenderName is used as the sender display name and as the subject prefix.
+	SenderName string
+	// Unsubscribe is the mailto address published in the List-Unsubscribe header.
+	Unsubscribe string
+	// ReplyTo is the default reply-to address.
+	ReplyTo string
+	// SignatureMailCentre is the HTML signature used by selected centre mails.
 	SignatureMailCentre template.HTML
 
-	// send copies to this adress; should be specified by env. var ASSO_MAIL_SAUVEGARDE
-	Sauvegarde string
+	// Bcc receives a blind carbon copy of outgoing mails. It is filled from the
+	// ASSO_MAIL_SAUVEGARDE environment variable.
+	Bcc string
 
-	// notification adress; should be specified by env. var ASSO_MAIL_FONDS_SOUTIEN
-	FondsSoutien string
+	// FondsSoutienMail receives fonds de soutien notifications and is used as
+	// reply-to for fonds de soutien replies. It is filled from the
+	// ASSO_MAIL_FONDS_SOUTIEN environment variable.
+	FondsSoutienMail string
 
-	// notification adress; should be specified by env. var ASSO_MAIL_NOTIFICATION_FROM_DIRECTEUR
-	NotificationFromDirecteur string
+	// ComptaNotificationMail receives notifications sent from the director
+	// space to the centre/compta contact. It is filled from the
+	// ASSO_MAIL_NOTIFICATION_FROM_DIRECTEUR environment variable.
+	ComptaNotificationMail string
 }
 
-// NewAsso read the ASSO env variable and returns the associated configuration.
-// The following configs are supported:
-//   - acve
-//   - repere
+// NewAsso reads the ASSO environment variable and returns the associated
+// configuration. Supported values are "acve" and "repere".
 //
-// The ASSO_BANK_IBAN, ASSO_MAIL_SAUVEGARDE, ASSO_MAIL_FONDS_SOUTIEN
-// and ASSO_MAIL_NOTIFICATION_FROM_DIRECTEUR envs are also read
+// NewAsso also reads ASSO_BANK_IBAN, ASSO_MAIL_SAUVEGARDE,
+// ASSO_MAIL_FONDS_SOUTIEN and ASSO_MAIL_NOTIFICATION_FROM_DIRECTEUR, all of
+// which are required. ASSO_BANK_IBAN must contain one comma-separated IBAN per
+// configured bank account, in the same order as [Asso.BankAccounts].
 func NewAsso() (Asso, error) {
 	var out Asso
 
@@ -289,18 +397,18 @@ func NewAsso() (Asso, error) {
 		out.BankAccounts[i].IBAN = iban
 	}
 
-	out.MailsSettings.Sauvegarde = os.Getenv("ASSO_MAIL_SAUVEGARDE")
-	if out.MailsSettings.Sauvegarde == "" {
+	out.MailsSettings.Bcc = os.Getenv("ASSO_MAIL_SAUVEGARDE")
+	if out.MailsSettings.Bcc == "" {
 		return Asso{}, errors.New("missing ASSO_MAIL_SAUVEGARDE env. variable")
 	}
 
-	out.MailsSettings.FondsSoutien = os.Getenv("ASSO_MAIL_FONDS_SOUTIEN")
-	if out.MailsSettings.FondsSoutien == "" {
+	out.MailsSettings.FondsSoutienMail = os.Getenv("ASSO_MAIL_FONDS_SOUTIEN")
+	if out.MailsSettings.FondsSoutienMail == "" {
 		return Asso{}, errors.New("missing ASSO_MAIL_FONDS_SOUTIEN env. variable")
 	}
 
-	out.MailsSettings.NotificationFromDirecteur = os.Getenv("ASSO_MAIL_NOTIFICATION_FROM_DIRECTEUR")
-	if out.MailsSettings.NotificationFromDirecteur == "" {
+	out.MailsSettings.ComptaNotificationMail = os.Getenv("ASSO_MAIL_NOTIFICATION_FROM_DIRECTEUR")
+	if out.MailsSettings.ComptaNotificationMail == "" {
 		return Asso{}, errors.New("missing ASSO_MAIL_NOTIFICATION_FROM_DIRECTEUR env. variable")
 	}
 

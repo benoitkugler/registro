@@ -86,8 +86,8 @@ func setupANCVDossier(t *testing.T) (tu.TestDB, *Controller, string, ds.IdDossie
 		db:  db.DB,
 		key: key,
 		asso: config.Asso{
-			SupportANCV:    true,
-			AcomptePercent: 0,
+			SupportANCVConnect: true,
+			AcomptePercent:     0,
 		},
 	}
 	return db, &ct, crypto.EncryptID(key, dossier.Id), dossier.Id

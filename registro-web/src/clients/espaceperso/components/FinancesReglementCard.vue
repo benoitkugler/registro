@@ -41,7 +41,7 @@
               class="my-2"
               title="Payer par chèque"
               :value="ModePaiement.Cheque"
-              v-if="props.settings.Cheques.IsValid"
+              v-if="props.settings.Cheques.Enabled"
             >
               <template #append>
                 <v-icon
@@ -76,7 +76,7 @@
                   <template #append>
                     <v-row no-gutters>
                       <v-col align-self="center">
-                        {{ account.Name }}
+                        {{ account.Label }}
                       </v-col>
                       <v-col align-self="center" cols="auto" class="ml-2">
                         <v-btn

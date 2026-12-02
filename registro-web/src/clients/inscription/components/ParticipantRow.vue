@@ -38,7 +38,7 @@
               ></DateNaissanceField>
             </v-col>
           </v-row>
-          <v-row v-if="props.settings.AskNationnalite">
+          <v-row v-if="props.settings.AskNationalite">
             <v-col>
               <NationaliteField
                 v-model="participant.Nationnalite"

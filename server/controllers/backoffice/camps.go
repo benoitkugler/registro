@@ -544,8 +544,8 @@ func (ct *Controller) exportListeParticipants(year int) ([]byte, string, error) 
 		remisesHints[p.IdParticipant] = p.Hint
 	}
 
-	showNationnaliteSuisse := ct.asso.AskNationnalite
-	content, err := sheets.ListeParticipantsCamps(inscrits, dossiers, remisesHints, showNationnaliteSuisse)
+	showNationaliteSuisse := ct.asso.AskNationalite
+	content, err := sheets.ListeParticipantsCamps(inscrits, dossiers, remisesHints, showNationaliteSuisse)
 	if err != nil {
 		return nil, "", err
 	}

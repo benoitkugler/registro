@@ -26,13 +26,13 @@
         vous avez choisi. <br />
         Vous pourrez les déclarer sur votre espace de suivi.
       </v-alert>
-      <v-alert class="my-1" v-if="props.settings.SupportANCV">
+      <v-alert class="my-1" v-if="props.settings.ShowANCV">
         ANCV : Nous acceptons les chèques ANCV.
       </v-alert>
       <v-alert class="my-1">
         REMISES : Une remise peut être appliquée dans le cas d'une famille avec
         <i>plusieurs participants</i> inscrits ({{
-          props.remises.AutresInscrits
+          props.remises.Famille
         }}% par enfant) ou pour un <i>équipier</i>
         bénévole sur un de nos séjours (renseignez-vous auprès du directeur de
         camp).

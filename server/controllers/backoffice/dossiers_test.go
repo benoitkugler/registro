@@ -430,7 +430,7 @@ func TestEstimeRemises(t *testing.T) {
 	tu.AssertNoErr(t, err)
 
 	ct := Controller{db: db.DB, asso: config.Asso{ID: "acve"}}
-	ct.asso.RemisesHints = config.RemisesHints{ParentEquipier: 5, AutresInscrits: 6}
+	ct.asso.RemisesHints = config.RemisesHints{Equipier: 5, Famille: 6}
 
 	camp1, err := ct.createCamp("localhost")
 	tu.AssertNoErr(t, err)

@@ -82,12 +82,12 @@ func newMail(to []string, subject, htmlBody string, ccs []string, replyTo ReplyT
 	for index, cc := range ccs {
 		e.Cc[index] = getTo(creds.Prod, cc)
 	}
-	e.From = fmt.Sprintf("%s <%s>", settings.AssoName, creds.User)
-	e.Subject = fmt.Sprintf("[%s] %s", settings.AssoName, subject)
+	e.From = fmt.Sprintf("%s <%s>", settings.SenderName, creds.User)
+	e.Subject = fmt.Sprintf("[%s] %s", settings.SenderName, subject)
 	e.HTML = []byte(htmlBody)
 
-	if settings.Sauvegarde != "" {
-		e.Bcc = []string{settings.Sauvegarde}
+	if settings.Bcc != "" {
+		e.Bcc = []string{settings.Bcc}
 	}
 	if settings.Unsubscribe != "" {
 		e.Headers.Set("List-Unsubscribe", fmt.Sprintf("<mailto:%s>", settings.Unsubscribe))
@@ -105,7 +105,7 @@ func newMail(to []string, subject, htmlBody string, ccs []string, replyTo ReplyT
 }
 
 type Mailer interface {
-	// MailsSettings.AssoName is added as prefix to the subject
+	// MailsSettings.SenderName is added as prefix to the subject
 	SendMail(to, subject, htmlBody string, ccs []string, replyTo ReplyTo) (err error)
 }
 

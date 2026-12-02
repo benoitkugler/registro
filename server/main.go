@@ -99,7 +99,7 @@ func main() {
 	equipiersCt := equipiers.NewController(db, asso.ID, encrypter, fs, immich)
 
 	var ancvApi *ancv.Api
-	if asso.SupportANCV {
+	if asso.SupportANCVConnect {
 		cfg, err := config.NewANCV()
 		check(err)
 		ancvApi, err = ancv.NewApi(cfg)

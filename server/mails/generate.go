@@ -482,7 +482,7 @@ func NotifieDon(cfg config.Asso, contact Contact, montant dossiers.Montant) (str
 			Title:       "Merci pour votre don !",
 			Salutations: contact.Salutations(),
 			Asso:        cfg,
-			Signature:   "L'équipe " + template.HTML(cfg.Title),
+			Signature:   "L'équipe " + template.HTML(cfg.Name),
 		},
 		Montant: montant.String(),
 	}
@@ -803,8 +803,8 @@ func NotifieDocumentsPrets(cfg config.Asso, campLabel, backofficeURL string) (st
 // 	return champsCommuns{
 // 		Contact:       contact,
 // 		Title:         title,
-// 		FooterTitle:   rd.Asso.Title,
-// 		FooterInfos:   rd.Asso.Infos,
+// 		FooterTitle:   rd.Asso.Name,
+// 		FooterInfos:   rd.Asso.FooterInfos,
 // 		SignatureMail: rd.SignatureMail,
 // 	}
 // }

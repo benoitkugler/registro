@@ -256,7 +256,7 @@
             </v-col>
           </v-row>
           <v-row v-for="account in props.dossier.BankAccounts">
-            <v-col align-self="center" cols="3">{{ account.Name }}</v-col>
+            <v-col align-self="center" cols="3">{{ account.Label }}</v-col>
             <v-col align-self="center" cols="3">{{ account.Owner }}</v-col>
             <v-col align-self="center">{{ account.IBAN }}</v-col>
             <v-col align-self="center" cols="auto">

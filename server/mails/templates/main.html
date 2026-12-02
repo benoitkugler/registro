@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width" />
     <meta charset="UTF-8" />
     <meta http-uiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title>Courriel {{ .Asso.Title }}</title>
+    <title>Courriel {{ .Asso.Name }}</title>
     <style type="text/css">
       body {
         margin: 0 auto;
@@ -75,7 +75,7 @@
     >
       <tr class="header asso-primary-colors">
         <td colspan="2" style="text-align: center; padding: 5px">
-          {{ .Asso.Title }} - {{ .Title }}
+          {{ .Asso.Name }} - {{ .Title }}
         </td>
       </tr>
       <tr>
@@ -90,8 +90,8 @@
       </tr>
 
       <tr class="footer asso-primary-colors">
-        <td style="padding: 5px">{{ .Asso.Title}}</td>
-        <td style="padding: 5px; text-align: right">{{ .Asso.Infos }}</td>
+        <td style="padding: 5px">{{ .Asso.Name}}</td>
+        <td style="padding: 5px; text-align: right">{{ .Asso.FooterInfos }}</td>
       </tr>
     </table>
   </body>

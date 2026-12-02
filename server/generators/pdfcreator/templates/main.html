@@ -35,8 +35,8 @@
       "
       class="asso-primary-colors"
     >
-      <div><b>{{ .Asso.Title }}</b></div>
-      <div>{{ .Asso.Infos }}</div>
+      <div><b>{{ .Asso.Name }}</b></div>
+      <div>{{ .Asso.FooterInfos }}</div>
     </footer>
 
     {{ block "content" . }}
@@ -46,7 +46,7 @@
       margin-bottom: 8px;
     >
       <div>
-        <img src="{{ .Asso.Icon }}" height="80px" />
+        <img src="{{ .Asso.Logo }}" height="80px" />
       </div>
 
       {{ block "header-right" . }}

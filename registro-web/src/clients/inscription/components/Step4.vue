@@ -129,7 +129,7 @@
         Sur votre demande, nous nous engageons à retirer dans les plus brefs
         délais toute photo ou vidéo que nous aurions publiée. Pour cela, vous
         pouvez le spécifier en envoyant un mail à
-        <a :href="hrefRetraitMedia">{{ props.settings.EmailRetraitMedia }}</a
+        <a :href="hrefRetraitMedia">{{ props.settings.EmailRetraitPhotos }}</a
         >.
       </v-alert>
     </v-card-text>
@@ -198,7 +198,7 @@ const isCharteOK = defineModel<boolean>("charte", {
 });
 
 const hrefRetraitMedia = computed(
-  () => `mailto:${props.settings.EmailRetraitMedia}`,
+  () => `mailto:${props.settings.EmailRetraitPhotos}`,
 );
 
 const autorisationVehicules = defineModel<boolean>("autorisationVehicules", {

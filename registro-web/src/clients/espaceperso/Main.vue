@@ -211,7 +211,7 @@
   <v-dialog v-model="showPresentation" max-width="800px">
     <PresentationCard
       v-if="data"
-      :asso-title="data.AssoTitle"
+      :asso-name="data.AssoName"
       :mail-centre="data.MailCentre"
       @done="showPresentation = false"
     ></PresentationCard>

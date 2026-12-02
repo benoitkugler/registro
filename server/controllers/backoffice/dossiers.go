@@ -1073,11 +1073,11 @@ func estimeRemises(loader cps.CampsData, dossiers logic.Dossiers, equipiers cps.
 			Camp: inscrit.camp, Actual: currentRemise,
 		}
 		if autres := cribleInscrits[inscrit.famille]; len(autres) >= 2 {
-			hint.Hint.Famille = hints.AutresInscrits
+			hint.Hint.Famille = hints.Famille
 			hint.AutresInscrits = autres
 		}
 		if equipiers := cribleEquipiers[inscrit.famille]; len(equipiers) != 0 {
-			hint.Hint.Equipiers = hints.ParentEquipier
+			hint.Hint.Equipiers = hints.Equipier
 			hint.Equipiers = equipiers
 		}
 		if hint.Hint.Famille+hint.Hint.Equipiers != 0 {

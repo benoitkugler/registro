@@ -62,7 +62,7 @@ func (ct *Controller) sendMessage(host string, args EventsSendMessageIn, fromFon
 		}
 		var replyTo mails.ReplyTo
 		if fromFondsSoutien {
-			replyTo = mails.CustomReplyTo(ct.asso.MailsSettings.FondsSoutien)
+			replyTo = mails.CustomReplyTo(ct.asso.MailsSettings.FondsSoutienMail)
 		}
 		err = mails.NewMailer(ct.smtp, ct.asso.MailsSettings).SendMail(responsable.Mail, "Nouveau message", body, dossier.CopiesMails, replyTo)
 		if err != nil {
