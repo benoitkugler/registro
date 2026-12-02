@@ -397,30 +397,47 @@ func (df DossierFinance) MontantARegler(percent int, requireDemandePaiement bool
 	}
 }
 
-// DispatchPaiements split the received amount between all inscrits,
-// proportionnal to the sejour price.
-func (b BilanFinances) DispatchPaiements(taux ds.Taux) map[cps.IdParticipant]ds.Montant {
-	totalAsked, totalReceived := b.demande, b.recu
-	if len(b.Inscrits) == 0 || totalAsked == 0 {
-		return nil
+// dispatchShares returns, for each inscrit, its asked amount in b.currency,
+// and the max participant id (used for deterministic rounding leftovers).
+func (b BilanFinances) dispatchShares(taux ds.Taux) (shares map[cps.IdParticipant]int, maxId cps.IdParticipant) {
+	if len(b.Inscrits) == 0 || b.demande == 0 {
+		return nil, 0
 	}
-	out := make(map[cps.IdParticipant]ds.Montant, len(b.Inscrits))
-	currency := b.currency
-	sum, maxId := 0, cps.IdParticipant(0)
+	shares = make(map[cps.IdParticipant]int, len(b.Inscrits))
 	for id, inscrit := range b.Inscrits {
-		asked := taux.Convertible(inscrit.Net(taux)).Convert(currency).Cent
-		// use the proportion to dispatch the total
-		received := asked * totalReceived / totalAsked
-		out[id] = ds.Montant{Cent: received, Currency: currency}
-		// be carefull for rounding
-		sum += received
+		shares[id] = taux.Convertible(inscrit.Net(taux)).Convert(b.currency).Cent
 		if id > maxId {
 			maxId = id
 		}
 	}
-	// attribute any leftover arbitrarily, in a deterministic fashion
-	out[maxId] = ds.Montant{Cent: out[maxId].Cent + totalReceived - sum, Currency: currency}
+	return shares, maxId
+}
 
+// DispatchPaiementsByCurrency splits the received amount per currency between
+// all inscrits, proportionally to the sejour price, without converting between
+// currencies.
+func (b BilanFinances) DispatchPaiementsByCurrency(taux ds.Taux, recu ds.MultiCurrencies) map[cps.IdParticipant]ds.MultiCurrencies {
+	shares, maxId := b.dispatchShares(taux)
+	if shares == nil {
+		return nil
+	}
+	out := make(map[cps.IdParticipant]ds.MultiCurrencies, len(shares))
+	for cur, total := range recu {
+		if total == 0 {
+			continue
+		}
+		sum := 0
+		for id, asked := range shares {
+			received := asked * total / b.demande
+			mc := out[id]
+			mc[cur] = received
+			out[id] = mc
+			sum += received
+		}
+		mc := out[maxId]
+		mc[cur] += total - sum
+		out[maxId] = mc
+	}
 	return out
 }
 

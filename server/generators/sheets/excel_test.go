@@ -269,6 +269,8 @@ func TestListeParticipantsCamps(t *testing.T) {
 		tu.AssertNoErr(t, err)
 		assertListeParticipantsCamps(t, content, 2,
 			[]string{
+				"Montant payé (pour le participant, EUR)",
+				"Montant payé (pour le participant, CHF)",
 				"Montant payé (devise du camp)",
 				"Montant payé (EUR)",
 				"Montant payé (CHF)",

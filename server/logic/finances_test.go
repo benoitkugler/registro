@@ -26,6 +26,8 @@ func TestLoadDossiersFinancesAidesFiles(t *testing.T) {
 
 	pe, err := pr.Personne{}.Insert(db)
 	tu.AssertNoErr(t, err)
+	pe2, err := pr.Personne{}.Insert(db)
+	tu.AssertNoErr(t, err)
 	taux, err := ds.Taux{Euros: 1000}.Insert(db)
 	tu.AssertNoErr(t, err)
 	dossier, err := ds.Dossier{IdResponsable: pe.Id, IdTaux: taux.Id}.Insert(db)
@@ -34,6 +36,8 @@ func TestLoadDossiersFinancesAidesFiles(t *testing.T) {
 	tu.AssertNoErr(t, err)
 	part, err := cps.Participant{IdCamp: camp.Id, IdPersonne: pe.Id, IdDossier: dossier.Id, IdTaux: taux.Id}.Insert(db)
 	tu.AssertNoErr(t, err)
+	part2, err := cps.Participant{IdCamp: camp.Id, IdPersonne: pe2.Id, IdDossier: dossier.Id, IdTaux: taux.Id}.Insert(db)
+	tu.AssertNoErr(t, err)
 	structure, err := cps.Structureaide{}.Insert(db)
 	tu.AssertNoErr(t, err)
 	aide, err := cps.Aide{IdParticipant: part.Id, IdStructureaide: structure.Id}.Insert(db)
@@ -41,7 +45,7 @@ func TestLoadDossiersFinancesAidesFiles(t *testing.T) {
 
 	pending, err := fs.File{}.Insert(db)
 	tu.AssertNoErr(t, err)
-	err = (fs.FileAide{IdFile: pending.Id, IdParticipant: part.Id}).Insert(db)
+	err = (fs.FileAide{IdFile: pending.Id, IdParticipant: part2.Id}).Insert(db)
 	tu.AssertNoErr(t, err)
 	attached, err := fs.File{}.Insert(db)
 	tu.AssertNoErr(t, err)
@@ -52,7 +56,7 @@ func TestLoadDossiersFinancesAidesFiles(t *testing.T) {
 	tu.AssertNoErr(t, err)
 	df := ld.For(dossier.Id)
 	tu.Assert(t, df.aidesFiles[aide.Id].Id == attached.Id)
-	tu.Assert(t, df.aidesFilesAttente[part.Id].Id == pending.Id)
+	tu.Assert(t, df.aidesFilesAttente[part2.Id].Id == pending.Id)
 }
 
 func TestDossierFinance_Bilan(t *testing.T) {
@@ -421,7 +425,15 @@ func TestDossierFinance_DispatchPaiements(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := tt.df.Bilan().DispatchPaiements(tt.df.Taux)
+			bilan := tt.df.Bilan()
+			byCurrency := bilan.DispatchPaiementsByCurrency(tt.df.Taux, tt.df.MontantsPayesParDevise())
+			var got map[cps.IdParticipant]ds.Montant
+			if byCurrency != nil {
+				got = make(map[cps.IdParticipant]ds.Montant, len(byCurrency))
+				for id, mc := range byCurrency {
+					got[id] = tt.df.Taux.Convertible(mc.Agg(tt.df.Taux)).Convert(bilan.currency)
+				}
+			}
 			tu.Assert(t, reflect.DeepEqual(got, tt.want))
 		})
 	}
@@ -505,4 +517,36 @@ func Test_pc_prixBase(t *testing.T) {
 		tu.Assert(t, got == tt.want)
 		tu.Assert(t, got1 == tt.want1)
 	}
+}
+
+func TestDispatchPaiementsByCurrency(t *testing.T) {
+	df := DossierFinance{
+		Dossier: Dossier{
+			camps: cps.Camps{
+				1: cps.Camp{Prix: eur(200), Duree: 10},
+				2: cps.Camp{Prix: chf(150)},
+			},
+			Participants: cps.Participants{
+				1: cps.Participant{Id: 1, IdCamp: 1, Statut: cps.Inscrit},
+				2: cps.Participant{Id: 2, IdCamp: 2, Statut: cps.Inscrit},
+				3: cps.Participant{Id: 3, IdCamp: 2, Statut: cps.Inscrit},
+			},
+		},
+		Taux: ds.Taux{Euros: 1000, FrancsSuisse: 2000},
+	}
+	recu := ds.MultiCurrencies{}
+	recu.AddM(eur(100))
+	recu.AddM(chf(300))
+
+	bilan := df.Bilan()
+	got := bilan.DispatchPaiementsByCurrency(df.Taux, recu)
+
+	// Nets in bilan currency (CHF): 100, 150, 150, total 400.
+	// Each currency is split independently by these shares.
+	want := map[cps.IdParticipant]ds.MultiCurrencies{
+		1: {2500, 7500},
+		2: {3750, 11250},
+		3: {3750, 11250},
+	}
+	tu.Assert(t, reflect.DeepEqual(got, want))
 }

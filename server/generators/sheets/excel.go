@@ -300,8 +300,10 @@ func intCell[T ~int | ~int64](v T) Cell {
 	return Cell{ValueF: float32(v), NumFormat: Int}
 }
 
-func amountCell(m ds.Montant) Cell {
-	return Cell{ValueF: float32(m.Cent) / 100, NumFormat: Float}
+func amountCell(m ds.Montant) Cell { return centsCell(m.Cent) }
+
+func centsCell(cents int) Cell {
+	return Cell{ValueF: float32(cents) / 100, NumFormat: Float}
 }
 
 func convertAmount(taux ds.Taux, montant ds.Montant, currency ds.Currency) ds.Montant {
@@ -629,7 +631,7 @@ func ListeParticipantsCamps(participants []cps.ParticipantCamp, dossiers logic.D
 		"Camp",
 		"Devise du camp",
 	}
-	headersParticipant := [...]string{
+	headersParticipant := []string{
 		"ID Inscrit",
 		"Statut",
 		"Nom",
@@ -643,9 +645,16 @@ func ListeParticipantsCamps(participants []cps.ParticipantCamp, dossiers logic.D
 		"Code postal",
 		"Ville",
 		"Pays",
-		"Montant demandé (devise du camp)",
-		"Montant reçu (devise du camp)",
+		"Montant demandé (pour le participant, devise du camp)",
+		"Montant payé (pour le participant, devise du camp)",
 	}
+	if hasMultiCurrency {
+		headersParticipant = append(headersParticipant,
+			"Montant payé (pour le participant, EUR)",
+			"Montant payé (pour le participant, CHF)",
+		)
+	}
+
 	if showNationnaliteSuisse {
 		headersParticipant[6] = "Nationalité suisse"
 	}
@@ -696,9 +705,8 @@ func ListeParticipantsCamps(participants []cps.ParticipantCamp, dossiers logic.D
 		remiseEquipiersProbable := hints.Equipiers != 0
 
 		montantsPayes := dossier.MontantsPayesParDevise()
-
-		paiementByParticipant := bilan.DispatchPaiements(taux)[inscrit.Participant.Id]
-		ownPaiement := convertAmount(taux, paiementByParticipant, inscrit.Camp.Prix.Currency)
+		ownPaiementMC := bilan.DispatchPaiementsByCurrency(taux, montantsPayes)[inscrit.Participant.Id]
+		ownPaiement := convertAmount(taux, ownPaiementMC.Agg(taux), inscrit.Camp.Prix.Currency)
 
 		ownAsked := convertAmount(taux, bilan.Inscrits[inscrit.Participant.Id].Net(taux), inscrit.Camp.Prix.Currency)
 
@@ -723,25 +731,33 @@ func ListeParticipantsCamps(participants []cps.ParticipantCamp, dossiers logic.D
 			{Value: string(inscrit.Personne.Pays)},           // Pays
 			amountCell(ownAsked),                             // Montant demandé (devise du camp)
 			amountCell(ownPaiement),                          // Montant reçu (devise du camp)
-			// responsable
-			{Value: responsable.NOMPrenom()},   // Responsable
-			{Value: responsable.Mail},          // Mail
-			{Value: responsable.Tels.String()}, // Tel.
-			{Value: responsable.Adresse},       // Adresse
-			{Value: responsable.CodePostal},    // Code postal
-			{Value: responsable.Ville},         // Ville
-			{Value: string(responsable.Pays)},  // Pays
-			// dossier
-			intCell(dossier.Dossier.Dossier.Id),                                       // ID Dossier
-			{Value: formatTime(dossier.Dossier.Dossier.MomentInscription)},            // Inscription
-			{Value: formatBool(dossier.Dossier.Dossier.PartageAdressesOK)},            // Partage Adresse
-			{Value: bilan.StatutPaiement().String()},                                  // Etat du règlement
-			amountCell(convertAmount(taux, bilan.Recu(), inscrit.Camp.Prix.Currency)), // Montant payé
 		}
 		if hasMultiCurrency {
 			row = append(row,
-				Cell{ValueF: float32(montantsPayes[ds.Euros]) / 100, NumFormat: Float},        // Montant payé (EUR)
-				Cell{ValueF: float32(montantsPayes[ds.FrancsSuisse]) / 100, NumFormat: Float}, // Montant payé (CHF)
+				centsCell(ownPaiementMC[ds.Euros]),        // Montant reçu (EUR)
+				centsCell(ownPaiementMC[ds.FrancsSuisse]), // Montant reçu (CHF)
+			)
+		}
+		row = append(row,
+			// responsable
+			Cell{Value: responsable.NOMPrenom()},   // Responsable
+			Cell{Value: responsable.Mail},          // Mail
+			Cell{Value: responsable.Tels.String()}, // Tel.
+			Cell{Value: responsable.Adresse},       // Adresse
+			Cell{Value: responsable.CodePostal},    // Code postal
+			Cell{Value: responsable.Ville},         // Ville
+			Cell{Value: string(responsable.Pays)},  // Pays
+			// dossier
+			intCell(dossier.Dossier.Dossier.Id),                                       // ID Dossier
+			Cell{Value: formatTime(dossier.Dossier.Dossier.MomentInscription)},        // Inscription
+			Cell{Value: formatBool(dossier.Dossier.Dossier.PartageAdressesOK)},        // Partage Adresse
+			Cell{Value: bilan.StatutPaiement().String()},                              // Etat du règlement
+			amountCell(convertAmount(taux, bilan.Recu(), inscrit.Camp.Prix.Currency)), // Montant payé
+		)
+		if hasMultiCurrency {
+			row = append(row,
+				centsCell(montantsPayes[ds.Euros]),        // Montant payé (EUR)
+				centsCell(montantsPayes[ds.FrancsSuisse]), // Montant payé (CHF)
 			)
 		}
 		row = append(row,
