@@ -1,9 +1,8 @@
 <template>
   <v-card
     class="mx-auto text-start"
-    max-width="900px"
-    title="Enregistrer un justificatif depuis votre téléphone"
-    subtitle="Installez l'application sur Android ou utilisez un raccourci sur iPhone"
+    title="Enregistrer rapidement un justificatif depuis votre téléphone"
+    subtitle="Vous pouvez installez ce site sur Android ou utilisez un raccourci sur iPhone"
     prepend-icon="mdi-lightbulb-on-outline"
   >
     <v-card-text>
@@ -11,15 +10,22 @@
         <v-col cols="12" md="6">
           <div class="d-flex align-center mb-3">
             <v-icon size="large" class="mr-2">mdi-android</v-icon>
-            <div class="text-h6">Android (application web)</div>
+            <div class="text-h6">
+              Android (installation de l'application web)
+            </div>
           </div>
           <ol class="pl-5">
-            <li>Ouvrez le site dans Chrome.</li>
+            <li>Ouvrez ce site dans Chrome.</li>
             <li>
-              Choisissez « Ajouter à l'écran d'accueil » ou « Installer
+              Cliquez sur « Ajouter à l'écran d'accueil » ou « Installer
               l'application ».
+              <v-img :src="installation_compta"></v-img>
             </li>
-            <li>Connectez-vous depuis l'icône installée.</li>
+
+            <li>
+              Connectez-vous depuis l'icône installée sur l'écran d'accueil du
+              téléphone.
+            </li>
             <li>
               Depuis Photos ou Fichiers, sélectionnez un justificatif puis
               <b>Partager</b> → <b>Comptabilité des séjours</b>.
@@ -86,6 +92,8 @@ import { controller } from "../../logic/logic";
 const props = defineProps<{
   directUploadLink: string;
 }>();
+
+import installation_compta from "@/assets/installation_compta.jpg";
 
 // Shortcut: "Comptabilité des séjours" (Share Sheet / action extension)
 // In: image or PDF (errors with "Aucun fichier à téléverser" if none).

@@ -169,7 +169,6 @@ import {
 import { controller, StateColors, StateIcons } from "../../logic/logic.ts";
 import { Camps, saveBlobAsFile } from "@/utils.ts";
 import SelectBilanCamps from "./SelectBilanCamps.vue";
-import { babelParse } from "vue/compiler-sfc";
 
 interface year {
   year: number;
