@@ -37,6 +37,19 @@ func (m Montant) String() string {
 	}
 }
 
+// ParseCurrency parses an ISO 4217 currency code, case-insensitively
+// (for example "EUR"/"eur" and "CHF"/"chf").
+func ParseCurrency(iso string) (Currency, error) {
+	switch strings.ToUpper(strings.TrimSpace(iso)) {
+	case "EUR":
+		return Euros, nil
+	case "CHF":
+		return FrancsSuisse, nil
+	default:
+		return 0, fmt.Errorf("unsupported currency %q", iso)
+	}
+}
+
 // MultiCurrency returns true if currencies other than Euros are supported.
 func (ts Taux) MultiCurrency() bool { return ts.Has(FrancsSuisse) }
 

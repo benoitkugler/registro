@@ -114,7 +114,7 @@ func (config stripeApi) ReceivePayment(db ds.DB, body io.ReadCloser, headers htt
 
 // parseStripePaiement builds a [ds.Paiement] object from a Stripe notification
 func parseStripePaiement(db ds.DB, session *stripe.CheckoutSession) (ds.Paiement, error) {
-	currency, err := parseCurrency(string(session.Currency))
+	currency, err := ds.ParseCurrency(string(session.Currency))
 	if err != nil {
 		return ds.Paiement{}, err
 	}
@@ -138,15 +138,4 @@ func parseStripePaiement(db ds.DB, session *stripe.CheckoutSession) (ds.Paiement
 	}
 
 	return paiement, nil
-}
-
-func parseCurrency(c string) (ds.Currency, error) {
-	switch c {
-	case "eur":
-		return ds.Euros, nil
-	case "chf":
-		return ds.FrancsSuisse, nil
-	default:
-		return 0, fmt.Errorf("internal error: unsupported currency %s", c)
-	}
 }

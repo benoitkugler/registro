@@ -8,6 +8,39 @@ import (
 	tu "registro/utils/testutils"
 )
 
+func TestParseCurrency(t *testing.T) {
+	tests := []struct {
+		iso     string
+		want    Currency
+		wantErr bool
+	}{
+		{iso: "EUR", want: Euros},
+		{iso: "eur", want: Euros},
+		{iso: "Eur", want: Euros},
+		{iso: "CHF", want: FrancsSuisse},
+		{iso: "chf", want: FrancsSuisse},
+		{iso: " chf ", want: FrancsSuisse},
+		{iso: "USD", wantErr: true},
+		{iso: "", wantErr: true},
+	}
+	for _, test := range tests {
+		got, err := ParseCurrency(test.iso)
+		if test.wantErr {
+			if err == nil {
+				t.Errorf("ParseCurrency(%q) did not return an error", test.iso)
+			}
+			continue
+		}
+		if err != nil {
+			t.Errorf("ParseCurrency(%q) returned error: %v", test.iso, err)
+			continue
+		}
+		if got != test.want {
+			t.Errorf("ParseCurrency(%q) = %v, want %v", test.iso, got, test.want)
+		}
+	}
+}
+
 func TestTaux_String(t *testing.T) {
 	tu.Assert(t, Taux{Euros: 1000}.String() == "")
 	fmt.Println(Taux{Euros: 1000, FrancsSuisse: 800}.String())
