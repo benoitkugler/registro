@@ -10,10 +10,10 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
-func (ct *Controller) InscriptionsGet(c echo.Context) error {
+func (ct *Controller) InscriptionsGet(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.getInscriptions(user)
 	if err != nil {
@@ -83,7 +83,7 @@ func (ct *Controller) getInscriptions(user cps.IdCamp) (InscriptionsOut, error) 
 	return InscriptionsOut{pendingCount, out}, nil
 }
 
-func (ct *Controller) InscriptionsSearchSimilaires(c echo.Context) error {
+func (ct *Controller) InscriptionsSearchSimilaires(c *echo.Context) error {
 	id, err := utils.QueryParamInt[pr.IdPersonne](c, "idPersonne")
 	if err != nil {
 		return err
@@ -99,7 +99,7 @@ func (ct *Controller) InscriptionsSearchSimilaires(c echo.Context) error {
 // de statut pour chaque participant du dossier donné.
 //
 // Voir aussi [InscriptionsValide] pour l'action effective.
-func (ct *Controller) InscriptionsHintValide(c echo.Context) error {
+func (ct *Controller) InscriptionsHintValide(c *echo.Context) error {
 	id, err := utils.QueryParamInt[ds.IdDossier](c, "idDossier")
 	if err != nil {
 		return err
@@ -116,7 +116,7 @@ var directeursBypass = logic.StatutBypassRights{ProfilInvalide: false, CampCompl
 
 type InscriptionsValideIn = logic.InscriptionsValideIn
 
-func (ct *Controller) InscriptionsValide(c echo.Context) error {
+func (ct *Controller) InscriptionsValide(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args InscriptionsValideIn

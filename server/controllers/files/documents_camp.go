@@ -13,7 +13,7 @@ import (
 	"registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type GenDocumentKind uint8
@@ -49,7 +49,7 @@ func CampDocument(key crypto.Encrypter, camp cps.Camp, kind GenDocumentKind) (ou
 	return out, nil
 }
 
-func (ct *Controller) RenderDocumentCamp(c echo.Context) error {
+func (ct *Controller) RenderDocumentCamp(c *echo.Context) error {
 	documentToken := c.QueryParam("documentToken")
 	isMiniature := utils.QueryParamBool(c, "isMiniature")
 	content, name, err := ct.renderDocument(documentToken, isMiniature)

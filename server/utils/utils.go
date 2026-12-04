@@ -13,7 +13,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/lib/pq"
 	"golang.org/x/text/runes"
 	"golang.org/x/text/unicode/norm"
@@ -64,22 +64,22 @@ func ParseInt[T interface{ ~int64 | int }](v string) (T, error) {
 }
 
 // QueryParamInt parse the query param `name` to an int
-func QueryParamInt[T interface{ ~int64 | int }](c echo.Context, name string) (T, error) {
+func QueryParamInt[T interface{ ~int64 | int }](c *echo.Context, name string) (T, error) {
 	return ParseInt[T](c.QueryParam(name))
 }
 
-func QueryParamBool(c echo.Context, name string) bool {
+func QueryParamBool(c *echo.Context, name string) bool {
 	value := c.QueryParam(name)
 	return value != ""
 }
 
 // FormValueInt calls c.FormValue(name) and parse it as int
-func FormValueInt[T interface{ ~int64 | int }](c echo.Context, name string) (T, error) {
+func FormValueInt[T interface{ ~int64 | int }](c *echo.Context, name string) (T, error) {
 	return ParseInt[T](c.FormValue(name))
 }
 
 // FormValueJSON calls c.FormValue(name) and parse its JSON
-func FormValueJSON(c echo.Context, name string, out any) error {
+func FormValueJSON(c *echo.Context, name string, out any) error {
 	content := c.FormValue(name)
 	return json.Unmarshal([]byte(content), out)
 }

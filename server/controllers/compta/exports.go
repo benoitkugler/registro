@@ -10,14 +10,14 @@ import (
 	ca "registro/sql/compta"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // TODO: check the code, add tests
 // Export excels
 
 // DownloadEcritures renvoie un fichier Excel contenant les écritures comptables
-func (ct *Controller) DownloadEcritures(c echo.Context) error {
+func (ct *Controller) DownloadEcritures(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idCompta, err := utils.QueryParamInt[ca.IdComptaCamp](c, "id-compta")
@@ -65,7 +65,7 @@ type BilanCampsIn struct {
 
 // DownloadBilanCamps renvoie un fichier Excel contenant les détails
 // des camps demandés
-func (ct *Controller) DownloadBilanCamps(c echo.Context) error {
+func (ct *Controller) DownloadBilanCamps(c *echo.Context) error {
 	user := JWTUser(c)
 
 	if user != userAdmin {
@@ -106,7 +106,7 @@ func (ct *Controller) getBilanCamps(args BilanCampsIn) ([]byte, string, error) {
 }
 
 // DownloadRecords renvoie un fichier Excel des dépenses.
-func (ct *Controller) DownloadRecords(c echo.Context) error {
+func (ct *Controller) DownloadRecords(c *echo.Context) error {
 	user := JWTUser(c)
 
 	id, err := utils.QueryParamInt[ca.IdComptaCamp](c, "id-compta")
@@ -129,7 +129,7 @@ func (ct *Controller) DownloadRecords(c echo.Context) error {
 
 // DownloadRecordsAndFilesStream renvoie une archive zip contenant un fichier Excel
 // des dépenses et les justificatifs associés, par morceaux.
-func (ct *Controller) DownloadRecordsAndFilesStream(c echo.Context) error {
+func (ct *Controller) DownloadRecordsAndFilesStream(c *echo.Context) error {
 	user := JWTUser(c)
 
 	id, err := utils.QueryParamInt[ca.IdComptaCamp](c, "id-compta")

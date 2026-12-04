@@ -12,7 +12,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type Photos struct {
@@ -21,7 +21,7 @@ type Photos struct {
 	IsAlbumVisible bool
 }
 
-func (ct *Controller) PhotosLoad(c echo.Context) error {
+func (ct *Controller) PhotosLoad(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.loadPhotos(user)
 	if err != nil {
@@ -57,7 +57,7 @@ type PhotosInviteIn struct {
 
 // PhotosInvite send mails to the responsables (with read only link)
 // and to the equipiers (with upload link).
-func (ct *Controller) PhotosInvite(c echo.Context) error {
+func (ct *Controller) PhotosInvite(c *echo.Context) error {
 	user := JWTUser(c)
 	var args PhotosInviteIn
 	if err := c.Bind(&args); err != nil {

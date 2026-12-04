@@ -16,7 +16,7 @@ import (
 	evs "registro/sql/events"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type EventsSendMessageIn struct {
@@ -26,7 +26,7 @@ type EventsSendMessageIn struct {
 
 // EventsSendMessage creates a new message and sends a notification
 // to the responsable.
-func (ct *Controller) EventsSendMessage(c echo.Context) error {
+func (ct *Controller) EventsSendMessage(c *echo.Context) error {
 	_, isFondSoutien := JWTUser(c)
 	var args EventsSendMessageIn
 	if err := c.Bind(&args); err != nil {
@@ -73,7 +73,7 @@ func (ct *Controller) sendMessage(host string, args EventsSendMessageIn, fromFon
 	return event, err
 }
 
-func (ct *Controller) EventsDelete(c echo.Context) error {
+func (ct *Controller) EventsDelete(c *echo.Context) error {
 	id, err := utils.QueryParamInt[evs.IdEvent](c, "id")
 	if err != nil {
 		return err
@@ -119,7 +119,7 @@ func (ct *Controller) deleteEvent(id evs.IdEvent) error {
 
 // EventsMarkMessagesSeen set the messages of the given dossier as seen
 // by the backoffice.
-func (ct *Controller) EventsMarkMessagesSeen(c echo.Context) error {
+func (ct *Controller) EventsMarkMessagesSeen(c *echo.Context) error {
 	_, isFondSoutien := JWTUser(c)
 	idDossier, err := utils.QueryParamInt[ds.IdDossier](c, "idDossier")
 	if err != nil {
@@ -157,7 +157,7 @@ func (ct *Controller) markMessagesSeen(idDossier ds.IdDossier, isFondSoutien boo
 	})
 }
 
-func (ct *Controller) EventsSendFacture(c echo.Context) error {
+func (ct *Controller) EventsSendFacture(c *echo.Context) error {
 	id, err := utils.QueryParamInt[ds.IdDossier](c, "idDossier")
 	if err != nil {
 		return err
@@ -198,7 +198,7 @@ func (ct *Controller) sendDemandePaiement(host string, id ds.IdDossier) error {
 	})
 }
 
-func (ct *Controller) EventsSendDocumentsCampPreview(c echo.Context) error {
+func (ct *Controller) EventsSendDocumentsCampPreview(c *echo.Context) error {
 	idCamp, err := utils.QueryParamInt[cps.IdCamp](c, "idCamp")
 	if err != nil {
 		return err
@@ -248,7 +248,7 @@ type SendDocumentsCampIn struct {
 	IdDossiers []ds.IdDossier
 }
 
-func (ct *Controller) EventsSendDocumentsCamp(c echo.Context) error {
+func (ct *Controller) EventsSendDocumentsCamp(c *echo.Context) error {
 	var args SendDocumentsCampIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -316,7 +316,7 @@ func (ct *Controller) sendDocumentsCamp(host string, args SendDocumentsCampIn) (
 	return SendDocumentsCamp(ct.db, ct.key, ct.asso, ct.smtp, host, args)
 }
 
-func (ct *Controller) EventsSendSondages(c echo.Context) error {
+func (ct *Controller) EventsSendSondages(c *echo.Context) error {
 	idCamp, err := utils.QueryParamInt[cps.IdCamp](c, "idCamp")
 	if err != nil {
 		return err
@@ -383,7 +383,7 @@ type PreviewRelance struct {
 	LastEventFacture time.Time // maybe empty
 }
 
-func (ct *Controller) EventsSendRelancePaiementPreview(c echo.Context) error {
+func (ct *Controller) EventsSendRelancePaiementPreview(c *echo.Context) error {
 	idCamp, err := utils.QueryParamInt[cps.IdCamp](c, "idCamp")
 	if err != nil {
 		return err
@@ -420,7 +420,7 @@ type DemandePaiementIn struct {
 	IdDossiers []ds.IdDossier
 }
 
-func (ct *Controller) EventsSendDemandePaiement(c echo.Context) error {
+func (ct *Controller) EventsSendDemandePaiement(c *echo.Context) error {
 	var args DemandePaiementIn
 	if err := c.Bind(&args); err != nil {
 		return err

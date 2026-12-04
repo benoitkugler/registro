@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -29,8 +31,8 @@ import (
 	cp "registro/sql/camps"
 	"registro/sql/files"
 
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 )
 
 func main() {
@@ -80,10 +82,12 @@ func main() {
 	fs := files.NewFileSystem(directories.Files)
 
 	e := echo.New()
-	e.HideBanner = true
-	e.HTTPErrorHandler = func(err error, c echo.Context) {
+	// Echo v5: `e.HideBanner` removed; banner is controlled by echo.StartConfig at startup.
+	// Echo v5: HTTPErrorHandler signature is func(c *echo.Context, err error);
+	// e.DefaultHTTPErrorHandler method removed -> top-level factory echo.DefaultHTTPErrorHandler(exposeError bool).
+	e.HTTPErrorHandler = func(c *echo.Context, err error) {
 		err = echo.NewHTTPError(400, err.Error())
-		e.DefaultHTTPErrorHandler(err, c)
+		echo.DefaultHTTPErrorHandler(true)(c, err)
 	}
 
 	encrypter := crypto.NewEncrypter(keys.EncryptKey)
@@ -125,8 +129,11 @@ func main() {
 	if isDev {
 		fmt.Println("Running in dev mode :")
 
+		// Echo v5: middleware.DefaultCORSConfig removed; CORSConfig.AllowOrigins is mandatory
+		// (CORSWithConfig panics if empty); no DefaultCORSConfig.AllowMethods to append to.
 		e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
-			AllowMethods:  append(middleware.DefaultCORSConfig.AllowMethods, http.MethodOptions),
+			AllowOrigins:  []string{"*"},
+			AllowMethods:  []string{http.MethodGet, http.MethodHead, http.MethodPut, http.MethodPatch, http.MethodPost, http.MethodDelete, http.MethodOptions},
 			AllowHeaders:  []string{"Authorization", "Content-Type", "Access-Control-Allow-Origin"},
 			ExposeHeaders: []string{"Content-Disposition"},
 		}))
@@ -160,13 +167,17 @@ func main() {
 	setupClientApps(e, asso.ID)
 
 	if directories.Media != "" {
-		e.Group("/media", cacheStatic).Static("/*", directories.Media)
+		// Echo v5: Group.Static route-prefix semantics changed; use "" (not "/*") for the prefix.
+		e.Group("/media", cacheStatic).Static("", directories.Media)
 	}
 
 	fmt.Println("Setup done. Starting...")
 
 	adress := getAdress(isDev)
-	e.Logger.Fatal(e.Start(adress))
+	sc := echo.StartConfig{Address: adress, HideBanner: true}
+	if err := sc.Start(context.Background(), e); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		log.Fatal(err)
+	}
 }
 
 func loadEnvs(devMode, checkComptaDrive bool) (config.Asso, config.Keys, config.DB, config.SMTP, config.Directories, config.Immich, config.Compta) {
@@ -224,7 +235,7 @@ func check(err error) {
 // pour avoir les dernières versions des fichiers statiques
 // (essentiellement les builds .js)
 func noCache(next echo.HandlerFunc) echo.HandlerFunc {
-	return func(c echo.Context) error {
+	return func(c *echo.Context) error {
 		c.Response().Header().Set("Cache-Control", "no-store")
 		c.Response().Header().Set("Expires", "0")
 		return next(c)
@@ -233,7 +244,7 @@ func noCache(next echo.HandlerFunc) echo.HandlerFunc {
 
 // désactive le référencement
 func noIndex(next echo.HandlerFunc) echo.HandlerFunc {
-	return func(c echo.Context) error {
+	return func(c *echo.Context) error {
 		c.Response().Header().Set("X-Robots-Tag", "noindex")
 		return next(c)
 	}
@@ -242,7 +253,7 @@ func noIndex(next echo.HandlerFunc) echo.HandlerFunc {
 // cacheStatic adopt a very aggressive caching policy, suitable
 // for immutable content
 func cacheStatic(next echo.HandlerFunc) echo.HandlerFunc {
-	return func(c echo.Context) error {
+	return func(c *echo.Context) error {
 		c.Response().Header().Set("Cache-Control", "max-age=31536000")
 		return next(c)
 	}
@@ -251,7 +262,7 @@ func cacheStatic(next echo.HandlerFunc) echo.HandlerFunc {
 func setupClientApps(e *echo.Echo, asso string) {
 	// path must be relative to static/<asso>
 	serveStaticAsso := func(path string) echo.HandlerFunc {
-		return func(c echo.Context) error { return c.File("static/" + asso + path) }
+		return func(c *echo.Context) error { return c.File("static/" + asso + path) }
 	}
 
 	e.GET("/backoffice", serveStaticAsso("/backoffice/index.html"), middleware.Gzip(), noCache)
@@ -275,7 +286,7 @@ func setupClientApps(e *echo.Echo, asso string) {
 	e.GET("/compta", serveStaticAsso("/compta/index.html"), middleware.Gzip(), noCache)
 	e.GET("/compta/*", serveStaticAsso("/compta/index.html"), middleware.Gzip(), noCache)
 
-	e.GET("/static/sw.js", func(c echo.Context) error {
+	e.GET("/static/sw.js", func(c *echo.Context) error {
 		c.Response().Header().Set("Service-Worker-Allowed", "/compta/")
 		return serveStaticAsso("/sw.js")(c)
 	}, middleware.Gzip(), noCache)
@@ -288,5 +299,6 @@ func setupClientApps(e *echo.Echo, asso string) {
 	e.GET("/services/*", serveStaticAsso("/services/index.html"), middleware.Gzip(), noCache)
 
 	// global static files used by frontend apps
-	e.Group("/static", middleware.Gzip(), cacheStatic).Static("/*", "static/"+asso)
+	// Echo v5: Group.Static route-prefix semantics changed; use "" (not "/*") for the prefix.
+	e.Group("/static", middleware.Gzip(), cacheStatic).Static("", "static/"+asso)
 }

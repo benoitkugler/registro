@@ -21,7 +21,7 @@ import (
 	ds "registro/sql/dossiers"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 var errAccess = errors.New("access forbidden")
@@ -31,7 +31,7 @@ type GetRecordsOut struct {
 	Records   []RecordExt
 }
 
-func (ct *Controller) GetRecords(c echo.Context) error {
+func (ct *Controller) GetRecords(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idCompta, err := utils.QueryParamInt[ca.IdComptaCamp](c, "id-compta")
@@ -172,7 +172,7 @@ type CreateRecordIn struct {
 }
 
 // See also [Controller.UploadAndCreate]
-func (ct *Controller) CreateRecord(c echo.Context) error {
+func (ct *Controller) CreateRecord(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args CreateRecordIn
@@ -214,7 +214,7 @@ func (ct *Controller) createRecord(args CreateRecordIn) (out RecordExt, err erro
 	return out, err
 }
 
-func (ct *Controller) AddSubrecord(c echo.Context) error {
+func (ct *Controller) AddSubrecord(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idRecord, err := utils.QueryParamInt[ca.IdComptaRecord](c, "id-record")
@@ -251,7 +251,7 @@ func (ct *Controller) addSubrecord(record ca.IdComptaRecord, user ca.IdComptaCam
 	return getRecordExt(ct.db, group)
 }
 
-func (ct *Controller) UpdateRecord(c echo.Context) error {
+func (ct *Controller) UpdateRecord(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args RecordExt
@@ -364,7 +364,7 @@ type MergeRecordToIn struct {
 // and deletes [Source].
 // The validation of [Target] is removed if the operation is triggered
 // by a director.
-func (ct *Controller) MergeRecordTo(c echo.Context) error {
+func (ct *Controller) MergeRecordTo(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args MergeRecordToIn
@@ -441,7 +441,7 @@ type AddRecordReviewIn struct {
 	Text     string
 }
 
-func (ct *Controller) AddRecordReview(c echo.Context) error {
+func (ct *Controller) AddRecordReview(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args AddRecordReviewIn
@@ -517,7 +517,7 @@ func (ct *Controller) addRecordReview(args AddRecordReviewIn, user ca.IdComptaCa
 	return record, nil
 }
 
-func (ct *Controller) DeleteSubrecord(c echo.Context) error {
+func (ct *Controller) DeleteSubrecord(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idR, err := utils.QueryParamInt[ca.IdComptaSubrecord](c, "id")
@@ -578,7 +578,7 @@ func (ct *Controller) deleteSubrecord(id ca.IdComptaSubrecord, user ca.IdComptaC
 }
 
 // UploadAndCreate creates a new Record with the given file.
-func (ct *Controller) UploadAndCreate(c echo.Context) error {
+func (ct *Controller) UploadAndCreate(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idCompta, err := utils.FormValueInt[ca.IdComptaCamp](c, "idCompta")
@@ -608,7 +608,7 @@ func (ct *Controller) UploadAndCreate(c echo.Context) error {
 
 // UploadAndCreateQuery creates a new Record with the given file,
 // taking the key and the compta id from the query parameters.
-func (ct *Controller) UploadAndCreateQuery(c echo.Context) error {
+func (ct *Controller) UploadAndCreateQuery(c *echo.Context) error {
 	key := c.QueryParam("directeur-key")
 	user, err := crypto.DecryptID[cps.IdCamp](ct.key, key)
 	if err != nil {
@@ -723,7 +723,7 @@ func openFiles(headers []*multipart.FileHeader) ([]justificatifUpload, error) {
 	return uploads, nil
 }
 
-func (ct *Controller) UploadJustificatif(c echo.Context) error {
+func (ct *Controller) UploadJustificatif(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idRecord, err := utils.FormValueInt[ca.IdComptaSubrecord](c, "idSubrecord")
@@ -821,7 +821,7 @@ func (ct *Controller) uploadJustificatif(id ca.IdComptaSubrecord, uploads []just
 	return getRecordExt(ct.db, group)
 }
 
-func (ct *Controller) RemoveJustificatif(c echo.Context) error {
+func (ct *Controller) RemoveJustificatif(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idR, err := utils.QueryParamInt[ca.IdComptaSubrecord](c, "id-subrecord")
@@ -872,7 +872,7 @@ func (ct *Controller) removeJustificatif(id ca.IdComptaSubrecord, user ca.IdComp
 	return getRecordExt(ct.db, group)
 }
 
-func (ct *Controller) DownloadJustificatif(c echo.Context) error {
+func (ct *Controller) DownloadJustificatif(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idR, err := utils.QueryParamInt[ca.IdComptaSubrecord](c, "id-subrecord")
@@ -889,7 +889,7 @@ func (ct *Controller) DownloadJustificatif(c echo.Context) error {
 	return c.Blob(200, mime.TypeByExtension(filepath.Ext(filename)), fileBytes)
 }
 
-func (ct *Controller) GetMiniature(c echo.Context) error {
+func (ct *Controller) GetMiniature(c *echo.Context) error {
 	const pathMiniatureError = "static/images/default_miniature.png"
 
 	user := JWTUser(c)

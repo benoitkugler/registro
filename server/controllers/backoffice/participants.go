@@ -14,7 +14,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type CampLoadOut struct {
@@ -23,7 +23,7 @@ type CampLoadOut struct {
 	Dossiers     map[ds.IdDossier]logic.DossierRecap
 }
 
-func (ct *Controller) CampsLoad(c echo.Context) error {
+func (ct *Controller) CampsLoad(c *echo.Context) error {
 	id, err := utils.QueryParamInt[cps.IdCamp](c, "idCamp")
 	if err != nil {
 		return err
@@ -60,7 +60,7 @@ type ParticipantsCreateIn struct {
 
 // ParticipantsCreate ajoute un participant au séjour donné,
 // en résolvant statut et groupe.
-func (ct *Controller) ParticipantsCreate(c echo.Context) error {
+func (ct *Controller) ParticipantsCreate(c *echo.Context) error {
 	var args ParticipantsCreateIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -160,7 +160,7 @@ func (ct *Controller) createParticipant(args ParticipantsCreateIn) (logic.Partic
 // Les champs [IdTaux] et [IdCamp] sont ignorés.
 //
 // Le statut est modifié sans aucune notification.
-func (ct *Controller) ParticipantsUpdate(c echo.Context) error {
+func (ct *Controller) ParticipantsUpdate(c *echo.Context) error {
 	var args cps.Participant
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -194,7 +194,7 @@ func (ct *Controller) updateParticipant(args cps.Participant) error {
 // Si la personne liée est temporaire, elle est aussi supprimée.
 // Si le participant n'est pas encore validé et que la personne
 // n'est pas référencé ailleurs, elle est aussi supprimée.
-func (ct *Controller) ParticipantsDelete(c echo.Context) error {
+func (ct *Controller) ParticipantsDelete(c *echo.Context) error {
 	id, err := utils.QueryParamInt[cps.IdParticipant](c, "id")
 	if err != nil {
 		return err
@@ -336,7 +336,7 @@ type ParticipantsMoveIn struct {
 // ParticipantsMove change le participant donné de camp,
 // calculant automatiquement un groupe et un statut.
 // Un évenement est aussi ajouté sur le fil de suivi.
-func (ct *Controller) ParticipantsMove(c echo.Context) error {
+func (ct *Controller) ParticipantsMove(c *echo.Context) error {
 	var args ParticipantsMoveIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -421,7 +421,7 @@ func (ct *Controller) moveParticipant(args ParticipantsMoveIn) error {
 
 // ParticipantsSetPlaceLiberee change the participant status, creates an event,
 // and send a mail notification.
-func (ct *Controller) ParticipantsSetPlaceLiberee(c echo.Context) error {
+func (ct *Controller) ParticipantsSetPlaceLiberee(c *echo.Context) error {
 	id, err := utils.QueryParamInt[cps.IdParticipant](c, "id")
 	if err != nil {
 		return err

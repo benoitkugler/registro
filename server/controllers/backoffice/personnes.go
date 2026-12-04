@@ -9,10 +9,10 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
-func (ct *Controller) PersonnesGet(c echo.Context) error {
+func (ct *Controller) PersonnesGet(c *echo.Context) error {
 	search := c.QueryParam("search")
 	out, err := logic.SelectPersonne(ct.db, search, false)
 	if err != nil {
@@ -21,7 +21,7 @@ func (ct *Controller) PersonnesGet(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) PersonnesLoad(c echo.Context) error {
+func (ct *Controller) PersonnesLoad(c *echo.Context) error {
 	id, err := utils.QueryParamInt[pr.IdPersonne](c, "id")
 	if err != nil {
 		return err
@@ -33,7 +33,7 @@ func (ct *Controller) PersonnesLoad(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) PersonnesCreate(c echo.Context) error {
+func (ct *Controller) PersonnesCreate(c *echo.Context) error {
 	pe, err := pr.Personne{}.Insert(ct.db)
 	if err != nil {
 		return utils.SQLError(err)
@@ -42,7 +42,7 @@ func (ct *Controller) PersonnesCreate(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) PersonnesUpdate(c echo.Context) error {
+func (ct *Controller) PersonnesUpdate(c *echo.Context) error {
 	var args pr.Personne
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -73,7 +73,7 @@ func (ct *Controller) updatePersonne(args pr.Personne) (search.PersonneHeader, e
 
 // PersonnesLoadFichesanitaire renvoie la fiche sanitaire,
 // avec en particulier les droits d'accès.
-func (ct *Controller) PersonnesLoadFichesanitaire(c echo.Context) error {
+func (ct *Controller) PersonnesLoadFichesanitaire(c *echo.Context) error {
 	id, err := utils.QueryParamInt[pr.IdPersonne](c, "id")
 	if err != nil {
 		return err
@@ -90,7 +90,7 @@ type UpdateFichesanitaireAccessIn struct {
 	Mails pr.Mails
 }
 
-func (ct *Controller) PersonnesUpdateFichesanitaireAccess(c echo.Context) error {
+func (ct *Controller) PersonnesUpdateFichesanitaireAccess(c *echo.Context) error {
 	var args UpdateFichesanitaireAccessIn
 	if err := c.Bind(&args); err != nil {
 		return err

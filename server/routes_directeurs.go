@@ -3,7 +3,7 @@ package main
 import (
 	"registro/controllers/directeurs"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 //go:generate ../../../go/src/github.com/benoitkugler/gomacro/cmd/gomacro routes_directeurs.go typescript/api:../registro-web/src/clients/directeurs/logic/api.ts

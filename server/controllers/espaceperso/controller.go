@@ -26,7 +26,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type Controller struct {
@@ -61,7 +61,7 @@ func NewController(db *sql.DB, key crypto.Encrypter, smtp config.SMTP, asso conf
 	}
 }
 
-func (ct *Controller) Load(c echo.Context) error {
+func (ct *Controller) Load(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -150,7 +150,7 @@ type SendMessageIn struct {
 
 // SendMessage inscrit un nouveau message et envoie un
 // mail de notification : fonds de soutien ou directeurs.
-func (ct *Controller) SendMessage(c echo.Context) error {
+func (ct *Controller) SendMessage(c *echo.Context) error {
 	var args SendMessageIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -249,7 +249,7 @@ func (ct *Controller) notifieMessageByMail(host string, idDossier ds.IdDossier, 
 	return nil
 }
 
-func (ct *Controller) GetStructureaides(c echo.Context) error {
+func (ct *Controller) GetStructureaides(c *echo.Context) error {
 	out, err := cps.SelectAllStructureaides(ct.db)
 	if err != nil {
 		return err
@@ -260,7 +260,7 @@ func (ct *Controller) GetStructureaides(c echo.Context) error {
 // UploadAideJustificatif téléverse un justificatif d'aide pour un participant.
 // Le fichier est rattaché au participant, sans aide : celle-ci sera créée
 // par le backoffice lors de la validation du justificatif.
-func (ct *Controller) UploadAideJustificatif(c echo.Context) error {
+func (ct *Controller) UploadAideJustificatif(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -287,7 +287,7 @@ func (ct *Controller) UploadAideJustificatif(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) DeleteAideJustificatif(c echo.Context) error {
+func (ct *Controller) DeleteAideJustificatif(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -399,7 +399,7 @@ type PhotoAlbum struct {
 	URL       string
 }
 
-func (ct *Controller) LoadPhotos(c echo.Context) error {
+func (ct *Controller) LoadPhotos(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -450,7 +450,7 @@ func (ct *Controller) loadPhotos(id ds.IdDossier) ([]PhotoAlbum, error) {
 
 // Sondages
 
-func (ct *Controller) LoadSondages(c echo.Context) error {
+func (ct *Controller) LoadSondages(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -524,7 +524,7 @@ type UpdateSondageIn struct {
 	Reponse cps.ReponseSondage
 }
 
-func (ct *Controller) UpdateSondages(c echo.Context) error {
+func (ct *Controller) UpdateSondages(c *echo.Context) error {
 	var args UpdateSondageIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -567,7 +567,7 @@ func (ct *Controller) updateSondage(idDossier ds.IdDossier, idSondage cps.IdSond
 	return nil
 }
 
-func (ct *Controller) DownloadAttestationPresence(c echo.Context) error {
+func (ct *Controller) DownloadAttestationPresence(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -597,7 +597,7 @@ func (ct *Controller) renderAttestationPresence(id ds.IdDossier) ([]byte, error)
 	return justificatifs.RenderAttestationPresence(ct.asso, dossier, destinataire)
 }
 
-func (ct *Controller) DownloadFacture(c echo.Context) error {
+func (ct *Controller) DownloadFacture(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -627,7 +627,7 @@ func (ct *Controller) renderFacture(id ds.IdDossier) ([]byte, error) {
 	return justificatifs.RenderFacture(ct.key, ct.asso, dossier, destinataire)
 }
 
-func (ct *Controller) AcceptePlaceLiberee(c echo.Context) error {
+func (ct *Controller) AcceptePlaceLiberee(c *echo.Context) error {
 	token := c.QueryParam("token")
 	idDossier, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {

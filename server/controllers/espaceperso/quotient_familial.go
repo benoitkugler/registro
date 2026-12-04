@@ -12,7 +12,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 var errQuotientFamilialValidated = errors.New("Cette attestation est déjà validée. Demandez au centre de la refuser avant d'en envoyer une nouvelle.")
@@ -41,7 +41,7 @@ func ensureQuotientFamilialEditable(tx *sql.Tx, id ds.IdDossier) error {
 // du dossier. Il n'y a au plus un fichier par dossier : un nouvel envoi
 // remplace le précédent et remet son statut de validation en attente.
 // Une attestation déjà validée ne peut être ni remplacée ni supprimée.
-func (ct *Controller) UploadQuotientFamilial(c echo.Context) error {
+func (ct *Controller) UploadQuotientFamilial(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -95,7 +95,7 @@ func (ct *Controller) uploadQuotientFamilial(id ds.IdDossier, content []byte, fi
 	return out, err
 }
 
-func (ct *Controller) DeleteQuotientFamilial(c echo.Context) error {
+func (ct *Controller) DeleteQuotientFamilial(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {

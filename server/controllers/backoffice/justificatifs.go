@@ -7,7 +7,7 @@ import (
 	"registro/logic/justificatifs"
 	ds "registro/sql/dossiers"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // JustificatifDownloadIn is the recipient used to generate a justificatif PDF.
@@ -19,7 +19,7 @@ type JustificatifDownloadIn struct {
 
 // DossiersDownloadAttestationPresence generates an attestation de présence
 // with the provided recipient, without storing it.
-func (ct *Controller) DossiersDownloadAttestationPresence(c echo.Context) error {
+func (ct *Controller) DossiersDownloadAttestationPresence(c *echo.Context) error {
 	var args JustificatifDownloadIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -39,7 +39,7 @@ func (ct *Controller) DossiersDownloadAttestationPresence(c echo.Context) error 
 
 // DossiersDownloadFacture generates a facture with the provided recipient,
 // without storing it.
-func (ct *Controller) DossiersDownloadFacture(c echo.Context) error {
+func (ct *Controller) DossiersDownloadFacture(c *echo.Context) error {
 	var args JustificatifDownloadIn
 	if err := c.Bind(&args); err != nil {
 		return err

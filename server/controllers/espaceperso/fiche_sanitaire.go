@@ -17,7 +17,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // fiches sanitaires
@@ -94,7 +94,7 @@ type UpdateFichesanitaireIn struct {
 	SecuriteSociale string
 }
 
-func (ct *Controller) UpdateFichesanitaire(c echo.Context) error {
+func (ct *Controller) UpdateFichesanitaire(c *echo.Context) error {
 	var args UpdateFichesanitaireIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -171,7 +171,7 @@ func (ct *Controller) updateFichesanitaire(args UpdateFichesanitaireIn) error {
 }
 
 // TransfertFicheSanitaire envoie un mail de demande de transfert
-func (ct *Controller) TransfertFicheSanitaire(c echo.Context) error {
+func (ct *Controller) TransfertFicheSanitaire(c *echo.Context) error {
 	token := c.QueryParam("token")
 	idDossier, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -240,7 +240,7 @@ func (ct *Controller) transfertFicheSanitaire(host string, idDossier ds.IdDossie
 	return nil
 }
 
-func (ct *Controller) ValideTransfertFicheSanitaire(c echo.Context) error {
+func (ct *Controller) ValideTransfertFicheSanitaire(c *echo.Context) error {
 	token := c.QueryParam("token")
 	var args transfertFicheSanitaireArgs
 	if err := ct.key.DecryptJSON(token, &args); err != nil {

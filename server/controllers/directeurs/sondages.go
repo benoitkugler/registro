@@ -4,10 +4,10 @@ import (
 	"registro/logic"
 	cps "registro/sql/camps"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
-func (ct *Controller) SondagesGet(c echo.Context) error {
+func (ct *Controller) SondagesGet(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.getSondages(user)
 	if err != nil {

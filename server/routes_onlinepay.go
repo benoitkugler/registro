@@ -3,7 +3,7 @@ package main
 import (
 	"registro/controllers/espaceperso"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // setupRoutesOnlinePay registers provider-facing and ANCV-facing  routes. It lives outside

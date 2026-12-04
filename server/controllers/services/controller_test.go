@@ -14,7 +14,7 @@ import (
 	"registro/sql/shared"
 	tu "registro/utils/testutils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 func TestRedirectLegacyEspacePerso(t *testing.T) {

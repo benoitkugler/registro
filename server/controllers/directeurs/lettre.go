@@ -18,7 +18,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/microcosm-cc/bluemonday"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
@@ -69,7 +69,7 @@ type LettreImageUploadOut struct {
 
 // LettreImageUpload enregistre une image de la lettre au directeur
 // et renvoie un chemin d'accès (au format attendu par Tinymce)
-func (ct Controller) LettreImageUpload(c echo.Context) error {
+func (ct Controller) LettreImageUpload(c *echo.Context) error {
 	fileHeader, err := c.FormFile("file")
 	if err != nil {
 		return err
@@ -100,7 +100,7 @@ func (ct Controller) uploadLettreImage(host string, content []byte, filename str
 }
 
 // LettreImageGet renvoie l'image demandée, identifiée par un lien crypté.
-func (ct Controller) LettreImageGet(c echo.Context) error {
+func (ct Controller) LettreImageGet(c *echo.Context) error {
 	key := c.QueryParam(queryParamName)
 	id, err := crypto.DecryptID[cps.IdLettreImage](ct.key, key)
 	if err != nil {
@@ -119,7 +119,7 @@ type LettreOut struct {
 	File   logic.PublicFile
 }
 
-func (ct *Controller) LettreGet(c echo.Context) error {
+func (ct *Controller) LettreGet(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.getLettre(user)
 	if err != nil {
@@ -141,7 +141,7 @@ func (ct *Controller) getLettre(user cps.IdCamp) (LettreOut, error) {
 }
 
 // LettreUpdate save the data and generate a PDF file from it.
-func (ct *Controller) LettreUpdate(c echo.Context) error {
+func (ct *Controller) LettreUpdate(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args cps.Lettredirecteur

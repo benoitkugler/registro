@@ -18,7 +18,7 @@ import (
 	"registro/sql/shared"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 const (
@@ -26,7 +26,7 @@ const (
 	EndpointEquipier  = "/equipier"
 )
 
-func (ct *Controller) EquipiersGet(c echo.Context) error {
+func (ct *Controller) EquipiersGet(c *echo.Context) error {
 	user := JWTUser(c)
 
 	out, err := ct.getEquipiers(c.Request().Host, user)
@@ -87,7 +87,7 @@ type EquipiersCreateIn struct {
 	Roles cps.Roles
 }
 
-func (ct *Controller) EquipiersCreate(c echo.Context) error {
+func (ct *Controller) EquipiersCreate(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args EquipiersCreateIn
@@ -170,7 +170,7 @@ type EquipiersInviteIn struct {
 
 // EquipiersInvite invite un ou plusieurs équipiers
 // à remplir le formulaire, par email.
-func (ct *Controller) EquipiersInvite(c echo.Context) error {
+func (ct *Controller) EquipiersInvite(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args EquipiersInviteIn
@@ -259,7 +259,7 @@ func (ct *Controller) inviteEquipiers(host string, args EquipiersInviteIn, user 
 	})
 }
 
-func (ct *Controller) EquipiersDelete(c echo.Context) error {
+func (ct *Controller) EquipiersDelete(c *echo.Context) error {
 	user := JWTUser(c)
 
 	id, err := utils.QueryParamInt[cps.IdEquipier](c, "id")
@@ -317,7 +317,7 @@ type DemandesOut struct {
 	Equipiers []EquipierDemande
 }
 
-func (ct *Controller) EquipiersDemandesGet(c echo.Context) error {
+func (ct *Controller) EquipiersDemandesGet(c *echo.Context) error {
 	user := JWTUser(c)
 
 	out, err := ct.getDemandesEquipiers(user)
@@ -384,7 +384,7 @@ type EquipiersDemandeSetIn struct {
 	State DemandeState
 }
 
-func (ct *Controller) EquipiersDemandeSet(c echo.Context) error {
+func (ct *Controller) EquipiersDemandeSet(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args EquipiersDemandeSetIn
@@ -431,7 +431,7 @@ func (ct *Controller) setDemandeEquipier(args EquipiersDemandeSetIn, user cps.Id
 
 // EquipiersDownloadFiles renvoie une archive contenant
 // tous les documents demandés aux equipiers, en "stremant" la réponse.
-func (ct *Controller) EquipiersDownloadFiles(c echo.Context) error {
+func (ct *Controller) EquipiersDownloadFiles(c *echo.Context) error {
 	user := JWTUser(c)
 	return ct.streamFilesEquipiers(user, c.Response())
 }

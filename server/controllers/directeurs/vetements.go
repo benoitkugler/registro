@@ -5,10 +5,10 @@ import (
 	cps "registro/sql/camps"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
-func (ct *Controller) VetementsGet(c echo.Context) error {
+func (ct *Controller) VetementsGet(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.getVetements(user)
 	if err != nil {
@@ -26,7 +26,7 @@ func (ct *Controller) getVetements(id cps.IdCamp) (cps.ListeVetements, error) {
 }
 
 // VetementsUpdate saves the given content.
-func (ct *Controller) VetementsUpdate(c echo.Context) error {
+func (ct *Controller) VetementsUpdate(c *echo.Context) error {
 	user := JWTUser(c)
 	var args cps.ListeVetements
 	if err := c.Bind(&args); err != nil {

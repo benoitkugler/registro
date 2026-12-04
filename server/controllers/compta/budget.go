@@ -13,7 +13,7 @@ import (
 	ds "registro/sql/dossiers"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // returns the more recent configuration among the ones available at the sejour time
@@ -172,7 +172,7 @@ type ComptaConfigOut struct {
 
 // API
 
-func (ct *Controller) GetComptaConfigs(c echo.Context) error {
+func (ct *Controller) GetComptaConfigs(c *echo.Context) error {
 	user := JWTUser(c)
 
 	if user != userAdmin {
@@ -192,7 +192,7 @@ func (ct *Controller) GetComptaConfigs(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) CreateComptaConfig(c echo.Context) error {
+func (ct *Controller) CreateComptaConfig(c *echo.Context) error {
 	user := JWTUser(c)
 
 	if user != userAdmin {
@@ -227,7 +227,7 @@ func (ct *Controller) createConfig() (ca.ComptaConfig, error) {
 	return out, nil
 }
 
-func (ct *Controller) UpdateComptaConfig(c echo.Context) error {
+func (ct *Controller) UpdateComptaConfig(c *echo.Context) error {
 	user := JWTUser(c)
 
 	if user != userAdmin {
@@ -246,7 +246,7 @@ func (ct *Controller) UpdateComptaConfig(c echo.Context) error {
 	return c.NoContent(200)
 }
 
-func (ct *Controller) DeleteComptaConfig(c echo.Context) error {
+func (ct *Controller) DeleteComptaConfig(c *echo.Context) error {
 	user := JWTUser(c)
 
 	if user != userAdmin {
@@ -270,7 +270,7 @@ type CreateBudgetIn struct {
 	ImportFrom ca.IdComptaCamp // 0 to create a blank budget
 }
 
-func (ct *Controller) CreateBudget(c echo.Context) error {
+func (ct *Controller) CreateBudget(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args CreateBudgetIn
@@ -312,7 +312,7 @@ func (ct *Controller) createBudget(args CreateBudgetIn) (err error) {
 	return nil
 }
 
-func (ct *Controller) GetEstimatedBudget(c echo.Context) error {
+func (ct *Controller) GetEstimatedBudget(c *echo.Context) error {
 	user := JWTUser(c)
 
 	id, err := utils.QueryParamInt[ca.IdComptaCamp](c, "id-compta")
@@ -365,7 +365,7 @@ func (ct *Controller) loadEstimatedBudget(idCompta ca.IdComptaCamp) (EstimatedBu
 	}, nil
 }
 
-func (ct *Controller) UpdateEstimatedBudget(c echo.Context) error {
+func (ct *Controller) UpdateEstimatedBudget(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args ca.ComptaBudget
@@ -404,7 +404,7 @@ type CampBudgetHeader struct {
 	logic.CampItem
 }
 
-func (ct *Controller) GetPreviousBudgets(c echo.Context) error {
+func (ct *Controller) GetPreviousBudgets(c *echo.Context) error {
 	out, err := ct.getPreviousBudgets()
 	if err != nil {
 		return err
@@ -464,7 +464,7 @@ func (ct *Controller) getPreviousBudgets() ([]CampBudgetHeader, error) {
 
 // GetBudgetActivities returns all the activities declared so far,
 // expected the one in the current budget.
-func (ct *Controller) GetBudgetActivities(c echo.Context) error {
+func (ct *Controller) GetBudgetActivities(c *echo.Context) error {
 	id, err := utils.QueryParamInt[ca.IdComptaCamp](c, "id-compta")
 	if err != nil {
 		return err

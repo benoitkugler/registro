@@ -11,11 +11,11 @@ import (
 	cps "registro/sql/camps"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // CampsLoadAlbums charge la liste des albums.
-func (ct *Controller) CampsLoadAlbums(c echo.Context) error {
+func (ct *Controller) CampsLoadAlbums(c *echo.Context) error {
 	albums, err := ct.loadAlbums()
 	if err != nil {
 		return err
@@ -79,7 +79,7 @@ type CreateAlbumsIn struct {
 	IdCamps []cps.IdCamp
 }
 
-func (ct *Controller) CampsCreateAlbums(c echo.Context) error {
+func (ct *Controller) CampsCreateAlbums(c *echo.Context) error {
 	var args CreateAlbumsIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -155,7 +155,7 @@ func (ct *Controller) uploadAlbumThumbnails(l []imageForThumbnail) error {
 	return nil
 }
 
-func (ct *Controller) CampsDeleteAlbum(c echo.Context) error {
+func (ct *Controller) CampsDeleteAlbum(c *echo.Context) error {
 	idCamp, err := utils.QueryParamInt[cps.IdCamp](c, "idCamp")
 	if err != nil {
 		return err

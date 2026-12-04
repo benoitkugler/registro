@@ -11,7 +11,7 @@ import (
 	ds "registro/sql/dossiers"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // minOnlinePaymentCent is the minimum amount accepted for an online payment.
@@ -60,7 +60,7 @@ type StartOnlinePaymentOut struct {
 }
 
 // StartOnlinePayment starts a payment session with the configured provider.
-func (ct *Controller) StartOnlinePayment(c echo.Context) error {
+func (ct *Controller) StartOnlinePayment(c *echo.Context) error {
 	if !ct.asso.SupportOnlinePay || ct.provider == nil {
 		return errors.New("Le paiement en ligne n'est pas disponible.")
 	}
@@ -112,7 +112,7 @@ func (ct *Controller) StartOnlinePayment(c echo.Context) error {
 
 // HandleOnlinePaymentNotification is the public webhook called by the
 // payment provider. Completed payments are stored as ds.Paiement entries.
-func (ct *Controller) HandleOnlinePaymentNotification(c echo.Context) error {
+func (ct *Controller) HandleOnlinePaymentNotification(c *echo.Context) error {
 	if ct.provider == nil {
 		return errors.New("Le paiement en ligne n'est pas disponible.")
 	}

@@ -23,7 +23,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type Controller struct {
@@ -44,7 +44,7 @@ func NewController(db *sql.DB, key crypto.Encrypter, password string, asso confi
 // HandleDonHelloasso is the webhook trigerred by Helloasso
 // See https://dev.helloasso.com/docs/notifications-webhook
 // TODO: check Horizon integration
-func (ct *Controller) HandleDonHelloasso(c echo.Context) error {
+func (ct *Controller) HandleDonHelloasso(c *echo.Context) error {
 	if ct.helloasso.ID == "" {
 		return errors.New("HelloAsso is not supported")
 	}
@@ -110,7 +110,7 @@ func (ct *Controller) identifieAddDon(don dn.Don, donateur pr.Identite) (pr.IdPe
 	return idDonateur, err
 }
 
-func (ct *Controller) SelectPersonnes(c echo.Context) error {
+func (ct *Controller) SelectPersonnes(c *echo.Context) error {
 	search := c.QueryParam("search")
 	out, err := logic.SelectPersonne(ct.db, search, true)
 	if err != nil {
@@ -119,7 +119,7 @@ func (ct *Controller) SelectPersonnes(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) SelectOrganismes(c echo.Context) error {
+func (ct *Controller) SelectOrganismes(c *echo.Context) error {
 	search := c.QueryParam("search")
 	out, err := ct.searchOrganismes(search)
 	if err != nil {
@@ -157,7 +157,7 @@ type DonExt struct {
 	Donateur string
 }
 
-func (ct *Controller) LoadDons(c echo.Context) error {
+func (ct *Controller) LoadDons(c *echo.Context) error {
 	out, err := ct.loadDons()
 	if err != nil {
 		return err
@@ -251,7 +251,7 @@ func (p PersonneDonateur) personne() pr.Personne {
 	}}
 }
 
-func (ct *Controller) CreatePersonneDonateur(c echo.Context) error {
+func (ct *Controller) CreatePersonneDonateur(c *echo.Context) error {
 	var args PersonneDonateur
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -263,7 +263,7 @@ func (ct *Controller) CreatePersonneDonateur(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) CreateOrganisme(c echo.Context) error {
+func (ct *Controller) CreateOrganisme(c *echo.Context) error {
 	var args dn.Organisme
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -277,7 +277,7 @@ func (ct *Controller) CreateOrganisme(c echo.Context) error {
 
 // CreateDon inscrit le don et envoie un mail de remerciement automatique
 // (sauf pour les dons Helloasso)
-func (ct *Controller) CreateDon(c echo.Context) error {
+func (ct *Controller) CreateDon(c *echo.Context) error {
 	var args dn.Don
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -331,7 +331,7 @@ func (ct *Controller) createDon(don dn.Don) (dn.Don, error) {
 	return don, err
 }
 
-func (ct *Controller) UpdateDon(c echo.Context) error {
+func (ct *Controller) UpdateDon(c *echo.Context) error {
 	var args dn.Don
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -343,7 +343,7 @@ func (ct *Controller) UpdateDon(c echo.Context) error {
 	return c.NoContent(200)
 }
 
-func (ct *Controller) DeleteDon(c echo.Context) error {
+func (ct *Controller) DeleteDon(c *echo.Context) error {
 	id, err := utils.QueryParamInt[dn.IdDon](c, "id")
 	if err != nil {
 		return err
@@ -355,7 +355,7 @@ func (ct *Controller) DeleteDon(c echo.Context) error {
 	return c.NoContent(200)
 }
 
-func (ct *Controller) DownloadDonsExcel(c echo.Context) error {
+func (ct *Controller) DownloadDonsExcel(c *echo.Context) error {
 	year, err := utils.QueryParamInt[int](c, "year")
 	if err != nil {
 		return err
@@ -389,7 +389,7 @@ func (ct *Controller) exportDonsExcel(year int) ([]byte, error) {
 	return sheets.CreateTable([]string{"ID", "Donateur", "Montant", "Mode", "Date", "Détails", "Affectation"}, l)
 }
 
-func (ct *Controller) DownloadRecusFiscaux(c echo.Context) error {
+func (ct *Controller) DownloadRecusFiscaux(c *echo.Context) error {
 	year, err := utils.QueryParamInt[int](c, "year")
 	if err != nil {
 		return err

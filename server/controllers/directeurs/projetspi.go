@@ -6,10 +6,10 @@ import (
 	cps "registro/sql/camps"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
-func (ct *Controller) ProjetSpiLoad(c echo.Context) error {
+func (ct *Controller) ProjetSpiLoad(c *echo.Context) error {
 	user := JWTUser(c)
 
 	projet, _, err := cps.SelectProjetSpiByIdCamp(ct.db, user)
@@ -21,7 +21,7 @@ func (ct *Controller) ProjetSpiLoad(c echo.Context) error {
 	return c.JSON(200, projet)
 }
 
-func (ct *Controller) ProjetSpiUpdate(c echo.Context) error {
+func (ct *Controller) ProjetSpiUpdate(c *echo.Context) error {
 	user := JWTUser(c)
 	var args cps.ProjetSpi
 	if err := c.Bind(&args); err != nil {

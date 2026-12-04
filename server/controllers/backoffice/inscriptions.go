@@ -11,11 +11,11 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // InscriptionsGet returns the [Dossier]s to be validated.
-func (ct *Controller) InscriptionsGet(c echo.Context) error {
+func (ct *Controller) InscriptionsGet(c *echo.Context) error {
 	_, isFondsSoutien := JWTUser(c)
 	out, err := ct.getInscriptions(isFondsSoutien)
 	if err != nil {
@@ -32,7 +32,7 @@ func (ct *Controller) getInscriptions(isFondsSoutien bool) ([]logic.InscriptionE
 	return logic.LoadInscriptions(ct.db, backofficeRights, isFondsSoutien, participants.IdDossiers()...)
 }
 
-func (ct *Controller) InscriptionsSearchSimilaires(c echo.Context) error {
+func (ct *Controller) InscriptionsSearchSimilaires(c *echo.Context) error {
 	id, err := utils.QueryParamInt[pr.IdPersonne](c, "idPersonne")
 	if err != nil {
 		return err
@@ -51,7 +51,7 @@ type InscriptionIdentifieIn struct {
 
 // InscriptionsIdentifiePersonne identifie et renvoie l'inscription
 // mise à jour
-func (ct *Controller) InscriptionsIdentifiePersonne(c echo.Context) error {
+func (ct *Controller) InscriptionsIdentifiePersonne(c *echo.Context) error {
 	_, isFondsSoutien := JWTUser(c)
 	var args InscriptionIdentifieIn
 	if err := c.Bind(&args); err != nil {
@@ -76,7 +76,7 @@ func (ct *Controller) InscriptionsIdentifiePersonne(c echo.Context) error {
 // de statut pour chaque participant du dossier donné.
 //
 // Voir aussi [InscriptionsValide] pour l'action effective.
-func (ct *Controller) InscriptionsHintValide(c echo.Context) error {
+func (ct *Controller) InscriptionsHintValide(c *echo.Context) error {
 	id, err := utils.QueryParamInt[ds.IdDossier](c, "idDossier")
 	if err != nil {
 		return err
@@ -95,7 +95,7 @@ var backofficeRights = logic.StatutBypassRights{ProfilInvalide: true, CampComple
 //
 // Le statut des participants est mis à jour
 // et un mail d'accusé de réception est envoyé.
-func (ct *Controller) InscriptionsValide(c echo.Context) error {
+func (ct *Controller) InscriptionsValide(c *echo.Context) error {
 	_, isFondsSoutien := JWTUser(c)
 
 	var args logic.InscriptionsValideIn
@@ -124,7 +124,7 @@ func (ct *Controller) valideInscription(host string, args logic.InscriptionsVali
 // InscriptionsSearchDoublons parcourt la table "inscriptions" à la recherche
 // d'un même participant inscrit sur plusieurs séjours.
 // Les séjours concernés sont uniquement ceux ouverts aux inscriptions.
-func (ct *Controller) InscriptionsSearchDoublons(c echo.Context) error {
+func (ct *Controller) InscriptionsSearchDoublons(c *echo.Context) error {
 	out, err := ct.searchInscriptionsDoublons()
 	if err != nil {
 		return err
@@ -188,7 +188,7 @@ func (ct *Controller) searchInscriptionsDoublons() (InscriptionsDoublonsOut, err
 	return InscriptionsDoublonsOut{out, inscriptions, camps}, nil
 }
 
-func (ct *Controller) InscriptionsMarkDoublon(c echo.Context) error {
+func (ct *Controller) InscriptionsMarkDoublon(c *echo.Context) error {
 	idInscriptionParticipant, err := utils.QueryParamInt[in.IdInscriptionParticipant](c, "id")
 	if err != nil {
 		return err

@@ -3,7 +3,7 @@ package main
 import (
 	"registro/controllers/files"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 //go:generate ../../../go/src/github.com/benoitkugler/gomacro/cmd/gomacro --url-only routes_misc.go typescript/api:../registro-web/src/urls.ts

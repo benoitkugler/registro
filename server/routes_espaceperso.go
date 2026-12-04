@@ -3,7 +3,7 @@ package main
 import (
 	"registro/controllers/espaceperso"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 //go:generate ../../../go/src/github.com/benoitkugler/gomacro/cmd/gomacro routes_espaceperso.go typescript/api:../registro-web/src/clients/espaceperso/logic/api.ts
