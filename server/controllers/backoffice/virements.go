@@ -26,7 +26,7 @@ type VirementImportRow struct {
 	Match          virements.Match
 	MatchType      virements.VirementMatchType
 	Dossiers       []DossierHeader // empty when no match
-	AlreadyMatched virements.AlreadyMatched
+	AlreadyMatched virements.AlreadyImported
 }
 
 func (ct *Controller) VirementsImport(c *echo.Context) error {
@@ -152,12 +152,12 @@ func matchVirements(db dossiers.DB, transactions []virements.MatchedTransaction)
 	matchedIDs := make([][]dossiers.IdDossier, len(transactions))
 	candidateIDs := make(utils.Set[dossiers.IdDossier])
 	for i, transaction := range transactions {
-		state := virements.NoMatch
+		state := virements.NotImported
 		if probablyMatched.Has(newVirementFingerprint(transaction.Transaction)) {
-			state = virements.ProbablyMatched
+			state = virements.ProbablyImported
 		}
 		if userMatched.Has(virementTransactionID(transaction.Transaction)) {
-			state = virements.UserMatched
+			state = virements.UserImported
 		}
 		rows[i] = VirementImportRow{
 			Transaction:    transaction.Transaction,

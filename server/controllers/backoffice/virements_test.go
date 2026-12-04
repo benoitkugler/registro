@@ -69,13 +69,13 @@ func TestVirementsImport(t *testing.T) {
 	tu.Assert(t, rows[0].MatchType == virements.VirementMatchedByIN)
 	tu.Assert(t, len(rows[0].Dossiers) == 1 && rows[0].Dossiers[0].Id == referenceDossier.Id)
 	tu.Assert(t, rows[0].Dossiers[0].Responsable != "" && rows[0].Dossiers[0].Participants == "")
-	tu.Assert(t, rows[0].AlreadyMatched == virements.ProbablyMatched)
+	tu.Assert(t, rows[0].AlreadyMatched == virements.ProbablyImported)
 	tu.Assert(t, rows[1].MatchType == virements.VirementMatchedByPersonName)
 	tu.Assert(t, len(rows[1].Dossiers) == 1 && rows[1].Dossiers[0].Id == nameDossier.Id)
-	tu.Assert(t, rows[1].AlreadyMatched == virements.NoMatch)
+	tu.Assert(t, rows[1].AlreadyMatched == virements.NotImported)
 	tu.Assert(t, rows[2].MatchType == virements.VirementNotMatched)
 	tu.Assert(t, len(rows[2].Dossiers) == 0)
-	tu.Assert(t, rows[2].AlreadyMatched == virements.NoMatch)
+	tu.Assert(t, rows[2].AlreadyMatched == virements.NotImported)
 }
 
 func postVirementValidated(t *testing.T, ct Controller, args VirementImportValidatedIn) *httptest.ResponseRecorder {
@@ -220,13 +220,13 @@ func TestVirementAlreadyMatchedState(t *testing.T) {
 	tests := []struct {
 		name     string
 		paiement *ds.Paiement
-		want     virements.AlreadyMatched
+		want     virements.AlreadyImported
 	}{
-		{"NoMatch", nil, virements.NoMatch},
+		{"NoMatch", nil, virements.NotImported},
 		{
 			"ProbableMatch",
 			&ds.Paiement{Mode: ds.Virement, Montant: ds.NewEuros(30), Time: date, Details: "autre"},
-			virements.ProbablyMatched,
+			virements.ProbablyImported,
 		},
 		{
 			"UserMatched",
@@ -234,7 +234,7 @@ func TestVirementAlreadyMatchedState(t *testing.T) {
 				Mode: ds.Virement, Montant: ds.NewEuros(30), Time: date,
 				Label: "libellé modifié", Details: virementTransactionID(transaction.Transaction),
 			},
-			virements.UserMatched,
+			virements.UserImported,
 		},
 	}
 	for _, test := range tests {
@@ -279,7 +279,7 @@ func TestVirementImportValidatedSetsUserMatch(t *testing.T) {
 	})
 	tu.AssertNoErr(t, err)
 	tu.Assert(t, len(rows) == 1)
-	tu.Assert(t, rows[0].AlreadyMatched == virements.UserMatched)
+	tu.Assert(t, rows[0].AlreadyMatched == virements.UserImported)
 }
 
 func TestVirementsDuplicateDetection(t *testing.T) {

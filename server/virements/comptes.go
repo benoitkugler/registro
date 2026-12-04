@@ -34,16 +34,16 @@ const (
 	VirementMatchedByIN
 )
 
-// AlreadyMatched describes how confidently a bank transaction has already
+// AlreadyImported describes how confidently a bank transaction has already
 // been imported as a paiement.
-type AlreadyMatched uint8
+type AlreadyImported uint8
 
 const (
-	NoMatch AlreadyMatched = iota // Nouvelle
+	NotImported AlreadyImported = iota // Nouvelle
 	// date, amount and currency match an existing paiement
-	ProbablyMatched // Doublon probable
+	ProbablyImported // Doublon probable
 	// exact transaction was confirmed and imported by the user
-	UserMatched // Importé
+	UserImported // Importé
 )
 
 func (match Match) MatchType() VirementMatchType {
