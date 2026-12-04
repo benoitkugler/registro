@@ -1,6 +1,6 @@
 <template>
   <v-card
-    title="Détails du réglement"
+    title="Détails du règlement"
     :subtitle="
       listeAttente.length
         ? `Les participants en liste d'attente (${listeAttente.join(
