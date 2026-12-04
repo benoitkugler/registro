@@ -37,11 +37,11 @@ import (
 
 func main() {
 	devPtr := flag.Bool("dev", false, "utilise un mode de développement (mail, localhost)")
-	checkComptaDrivePtr := flag.Bool("checkComptaDrive", false, "error on empty Google Drive compta settings")
+	noComptaDrivePtr := flag.Bool("noComptaDrive", false, "accept empty Google Drive compta settings")
 	flag.Parse()
-	isDev, checkComptaDrive := *devPtr, *checkComptaDrivePtr
+	isDev, noComptaDrive := *devPtr, *noComptaDrivePtr
 
-	asso, keys, dbCreds, smtp, directories, immich, comptaCfg := loadEnvs(isDev, checkComptaDrive)
+	asso, keys, dbCreds, smtp, directories, immich, comptaCfg := loadEnvs(isDev, noComptaDrive)
 
 	fmt.Println("Loading env. -> OK.")
 	fmt.Println("\tASSO:", asso.ID)
@@ -180,7 +180,7 @@ func main() {
 	}
 }
 
-func loadEnvs(devMode, checkComptaDrive bool) (config.Asso, config.Keys, config.DB, config.SMTP, config.Directories, config.Immich, config.Compta) {
+func loadEnvs(devMode, acceptNoComptaDrive bool) (config.Asso, config.Keys, config.DB, config.SMTP, config.Directories, config.Immich, config.Compta) {
 	asso, err := config.NewAsso()
 	check(err)
 
@@ -199,7 +199,7 @@ func loadEnvs(devMode, checkComptaDrive bool) (config.Asso, config.Keys, config.
 	immich, err := config.NewImmich()
 	check(err)
 
-	compta, err := config.NewCompta(checkComptaDrive)
+	compta, err := config.NewCompta(!acceptNoComptaDrive)
 	check(err)
 
 	return asso, keys, db, smtp, dirs, immich, compta
