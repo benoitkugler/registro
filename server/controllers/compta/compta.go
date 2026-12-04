@@ -14,7 +14,7 @@ import (
 	sh "registro/sql/shared"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type Cent = int
@@ -427,7 +427,7 @@ type SetComptaStateIn struct {
 	SendMail bool
 }
 
-func (ct *Controller) SetComptaState(c echo.Context) error {
+func (ct *Controller) SetComptaState(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args SetComptaStateIn
@@ -504,7 +504,7 @@ func (ct *Controller) setComptaState(args SetComptaStateIn, user ca.IdComptaCamp
 	return out, nil
 }
 
-func (ct *Controller) GetCampSummary(c echo.Context) error {
+func (ct *Controller) GetCampSummary(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idCompta, err := utils.QueryParamInt[ca.IdComptaCamp](c, "IdCompta")

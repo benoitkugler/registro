@@ -10,7 +10,7 @@ import (
 	sh "registro/sql/shared"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // custom logic for ACVE
@@ -176,7 +176,7 @@ func resolveFraismdr(frais ca.FraisMDRACVE, config ca.ComptaConfig, subrecords c
 	return out
 }
 
-func (ct *Controller) FraisMDRGetBusExpense(c echo.Context) error {
+func (ct *Controller) FraisMDRGetBusExpense(c *echo.Context) error {
 	user := JWTUser(c)
 
 	id, err := utils.QueryParamInt[ca.IdComptaCamp](c, "id-compta")
@@ -243,7 +243,7 @@ type SetBusExpenseIn struct {
 	Records  []ca.IdComptaSubrecord
 }
 
-func (ct *Controller) FraisMDRSetBusExpense(c echo.Context) error {
+func (ct *Controller) FraisMDRSetBusExpense(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args SetBusExpenseIn
@@ -289,7 +289,7 @@ func (ct *Controller) setBusExpense(args SetBusExpenseIn) error {
 	return err
 }
 
-func (ct *Controller) FraisMDRLoad(c echo.Context) error {
+func (ct *Controller) FraisMDRLoad(c *echo.Context) error {
 	user := JWTUser(c)
 
 	id, err := utils.QueryParamInt[ca.IdComptaCamp](c, "id-compta")
@@ -328,7 +328,7 @@ type UpdateFraisMDRIn struct {
 	Frais    ca.FraisMDRACVE
 }
 
-func (ct *Controller) FraisMDRUpdate(c echo.Context) error {
+func (ct *Controller) FraisMDRUpdate(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args UpdateFraisMDRIn

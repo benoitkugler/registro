@@ -7,10 +7,10 @@ import (
 	cps "registro/sql/camps"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
-func (ct *Controller) CampsLoadSondages(c echo.Context) error {
+func (ct *Controller) CampsLoadSondages(c *echo.Context) error {
 	year, err := utils.QueryParamInt[int](c, "year")
 	if err != nil {
 		return err

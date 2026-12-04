@@ -10,7 +10,7 @@ import (
 	ds "registro/sql/dossiers"
 	tu "registro/utils/testutils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 func TestPaiementOptions(t *testing.T) {

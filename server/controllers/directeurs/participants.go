@@ -22,10 +22,10 @@ import (
 	sh "registro/sql/shared"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
-func (ct *Controller) ParticipantsGet(c echo.Context) error {
+func (ct *Controller) ParticipantsGet(c *echo.Context) error {
 	user := JWTUser(c)
 
 	out, err := ct.getParticipants(user)
@@ -60,7 +60,7 @@ func (ct *Controller) getParticipants(id cps.IdCamp) (ParticipantsOut, error) {
 	return ParticipantsOut{participants, reglements, camp.Stats()}, nil
 }
 
-func (ct *Controller) ParticipantsGetFichesSanitaires(c echo.Context) error {
+func (ct *Controller) ParticipantsGetFichesSanitaires(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.loadFichesSanitaires(user)
 	if err != nil {
@@ -111,7 +111,7 @@ func (ct *Controller) loadFichesSanitaires(user cps.IdCamp) ([]FicheSanitaireExt
 	return out, nil
 }
 
-func (ct *Controller) ParticipantsDownloadFicheSanitaire(c echo.Context) error {
+func (ct *Controller) ParticipantsDownloadFicheSanitaire(c *echo.Context) error {
 	user := JWTUser(c)
 	id, err := utils.QueryParamInt[cps.IdParticipant](c, "idParticipant")
 	if err != nil {
@@ -168,7 +168,7 @@ func (ct *Controller) downloadFicheSanitaire(user cps.IdCamp, id cps.IdParticipa
 
 // ParticipantsMessagesLoad renvoie tous les dossiers concernés pas le camp,
 // ainsi que les messages associés.
-func (ct *Controller) ParticipantsMessagesLoad(c echo.Context) error {
+func (ct *Controller) ParticipantsMessagesLoad(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.loadMessages(user)
 	if err != nil {
@@ -254,7 +254,7 @@ func (ct *Controller) loadMessages(idCamp cps.IdCamp) (Messages, error) {
 	return out, nil
 }
 
-func (ct *Controller) ParticipantsMessageSetSeen(c echo.Context) error {
+func (ct *Controller) ParticipantsMessageSetSeen(c *echo.Context) error {
 	user := JWTUser(c)
 	idMessage, err := utils.QueryParamInt[evs.IdEvent](c, "idEvent")
 	if err != nil {
@@ -309,7 +309,7 @@ type NotifieComptableIn struct {
 
 // ParticipantsNotifieComptable sends a short notification mail to the comptable,
 // with a direct link to the given dossier in the backoffice.
-func (ct *Controller) ParticipantsNotifieComptable(c echo.Context) error {
+func (ct *Controller) ParticipantsNotifieComptable(c *echo.Context) error {
 	user := JWTUser(c)
 	var args NotifieComptableIn
 	if err := c.Bind(&args); err != nil {
@@ -346,7 +346,7 @@ type CreateMessageIn struct {
 	IdDossier ds.IdDossier
 }
 
-func (ct *Controller) ParticipantsMessagesCreate(c echo.Context) error {
+func (ct *Controller) ParticipantsMessagesCreate(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args CreateMessageIn
@@ -394,7 +394,7 @@ type CreateManyMessageIn struct {
 	Contenu string
 }
 
-func (ct *Controller) ParticipantsMessagesCreateMany(c echo.Context) error {
+func (ct *Controller) ParticipantsMessagesCreateMany(c *echo.Context) error {
 	user := JWTUser(c)
 	var args CreateManyMessageIn
 	if err := c.Bind(&args); err != nil {
@@ -455,7 +455,7 @@ func (ct *Controller) createManyMessages(host string, idCamp cps.IdCamp, args Cr
 	}, nil
 }
 
-func (ct *Controller) ParticipantsDownloadListe(c echo.Context) error {
+func (ct *Controller) ParticipantsDownloadListe(c *echo.Context) error {
 	user := JWTUser(c)
 	content, name, err := ct.exportListeParticipants(user)
 	if err != nil {
@@ -538,7 +538,7 @@ type GroupesOut struct {
 	MinHint, MaxHint     sh.Date
 }
 
-func (ct *Controller) GroupesGet(c echo.Context) error {
+func (ct *Controller) GroupesGet(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.getGroupes(user)
 	if err != nil {
@@ -617,7 +617,7 @@ func groupesRangeHint(camp cps.CampData, groupes cps.Groupes) (min, toCreate, ma
 	return
 }
 
-func (ct *Controller) GroupeCreate(c echo.Context) error {
+func (ct *Controller) GroupeCreate(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.createGroupe(user)
 	if err != nil {
@@ -651,7 +651,7 @@ func (ct *Controller) createGroupe(idCamp cps.IdCamp) (cps.Groupe, error) {
 }
 
 // GroupeUpdate does not update [Plage], see [GroupeUpdatePlages]
-func (ct *Controller) GroupeUpdate(c echo.Context) error {
+func (ct *Controller) GroupeUpdate(c *echo.Context) error {
 	user := JWTUser(c)
 	var args cps.Groupe
 	if err := c.Bind(&args); err != nil {
@@ -681,7 +681,7 @@ func (ct *Controller) updateGroupe(user cps.IdCamp, args cps.Groupe) error {
 	return nil
 }
 
-func (ct *Controller) GroupeDelete(c echo.Context) error {
+func (ct *Controller) GroupeDelete(c *echo.Context) error {
 	user := JWTUser(c)
 	id, err := utils.QueryParamInt[cps.IdGroupe](c, "id")
 	if err != nil {
@@ -718,7 +718,7 @@ type UpdateFinsIn struct {
 
 // GroupeUpdatePlages modifie les plages de tous les groupes donnés,
 // et met à jour les affectations des inscrits.
-func (ct *Controller) GroupeUpdatePlages(c echo.Context) error {
+func (ct *Controller) GroupeUpdatePlages(c *echo.Context) error {
 	user := JWTUser(c)
 	var args UpdateFinsIn
 	if err := c.Bind(&args); err != nil {
@@ -784,7 +784,7 @@ func (ct *Controller) updateGroupesPlages(idCamp cps.IdCamp, args UpdateFinsIn) 
 	})
 }
 
-func (ct *Controller) ParticipantSetGroupe(c echo.Context) error {
+func (ct *Controller) ParticipantSetGroupe(c *echo.Context) error {
 	user := JWTUser(c)
 	idParticipant, err := utils.QueryParamInt[cps.IdParticipant](c, "idParticipant")
 	if err != nil {

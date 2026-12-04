@@ -13,7 +13,7 @@ import (
 	ds "registro/sql/dossiers"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type Controller struct {
@@ -34,7 +34,7 @@ type SearchMailOut struct {
 // RedirectLegacyEspacePerso handles v1 links of the form /espace_perso/:key.
 // The v1 key is stored on the v2 dossier, allowing a smooth redirect to the
 // new espace perso. Unknown keys are simply sent to the home page.
-func (ct *Controller) RedirectLegacyEspacePerso(c echo.Context) error {
+func (ct *Controller) RedirectLegacyEspacePerso(c *echo.Context) error {
 	key := c.Param("key")
 	if key != "" {
 		dossier, found, err := ds.SelectDossierByKeyV1(ct.db, key)
@@ -49,7 +49,7 @@ func (ct *Controller) RedirectLegacyEspacePerso(c echo.Context) error {
 	return c.Redirect(http.StatusSeeOther, "/")
 }
 
-func (ct *Controller) SearchMail(c echo.Context) error {
+func (ct *Controller) SearchMail(c *echo.Context) error {
 	mail := c.QueryParam("mail")
 
 	out, err := ct.searchMailAndSend(c.Request().Host, mail)

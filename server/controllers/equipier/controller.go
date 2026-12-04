@@ -15,7 +15,7 @@ import (
 	"registro/sql/shared"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type Controller struct {
@@ -31,7 +31,7 @@ func NewController(db *sql.DB, assoID string, key crypto.Encrypter, files fs.Fil
 	return &Controller{db, assoID, key, files, immich}
 }
 
-func (ct *Controller) Load(c echo.Context) error {
+func (ct *Controller) Load(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[cps.IdEquipier](ct.key, token)
 	if err != nil {
@@ -121,7 +121,7 @@ func (ct *Controller) load(id cps.IdEquipier) (EquipierExt, error) {
 
 // LoadPhotos loads the album photos data,
 // which may be quite slow
-func (ct *Controller) LoadPhotos(c echo.Context) error {
+func (ct *Controller) LoadPhotos(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[cps.IdEquipier](ct.key, token)
 	if err != nil {
@@ -171,7 +171,7 @@ type UpdateIn struct {
 }
 
 // Update updates the Equipier and the underlying Personne
-func (ct *Controller) Update(c echo.Context) error {
+func (ct *Controller) Update(c *echo.Context) error {
 	var args UpdateIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -244,7 +244,7 @@ func (ct *Controller) update(id cps.IdEquipier, args UpdateIn) error {
 	})
 }
 
-func (ct *Controller) UpdateCharte(c echo.Context) error {
+func (ct *Controller) UpdateCharte(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[cps.IdEquipier](ct.key, token)
 	if err != nil {
@@ -271,7 +271,7 @@ func (ct *Controller) updateCharte(id cps.IdEquipier, accept bool) error {
 	return nil
 }
 
-func (ct *Controller) UploadDocument(c echo.Context) error {
+func (ct *Controller) UploadDocument(c *echo.Context) error {
 	token := c.QueryParam("token")
 	idEquipier, err := crypto.DecryptID[cps.IdEquipier](ct.key, token)
 	if err != nil {
@@ -312,7 +312,7 @@ func (ct *Controller) uploadDocument(idEquipier cps.IdEquipier, idDemande fs.IdD
 	return logic.NewPublicFile(ct.key, file), nil
 }
 
-func (ct *Controller) DeleteDocument(c echo.Context) error {
+func (ct *Controller) DeleteDocument(c *echo.Context) error {
 	key := c.QueryParam("key")
 	_, err := filesAPI.Delete(ct.db, ct.key, ct.files, key)
 	if err != nil {
@@ -333,7 +333,7 @@ type SecuriteSocialeIn struct {
 
 // ParseSecuriteSociale loads the album photos data,
 // which may be quite slow
-func (ct *Controller) ParseSecuriteSociale(c echo.Context) error {
+func (ct *Controller) ParseSecuriteSociale(c *echo.Context) error {
 	if ct.assoID != "acve" { // should not happen
 		return c.NoContent(200)
 	}

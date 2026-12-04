@@ -13,7 +13,7 @@ import (
 	ds "registro/sql/dossiers"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // ancvClient is the subset of the ANCV API used by the controller. It is an
@@ -47,7 +47,7 @@ type StartANCVPaymentOut struct {
 // [...] pour acquisition du paiement par un bénéficiaire ». Le paiement est
 // ensuite validé par le bénéficiaire sur son application ; la transaction est
 // enregistrée dans [HandleANCVPaymentNotification].
-func (ct *Controller) StartANCVPayment(c echo.Context) error {
+func (ct *Controller) StartANCVPayment(c *echo.Context) error {
 	if !ct.asso.SupportANCVConnect || ct.ancvClient == nil {
 		return errors.New("Le paiement par Chèque-Vacances Connect n'est pas disponible.")
 	}
@@ -113,7 +113,7 @@ type ANCVPaymentStatusOut struct {
 // notification. Kit §5.1.2.1 (p. 45) : ANCV may retry the webhook, so the UI
 // polls this lightweight endpoint instead of assuming success from the
 // PROCESSING state returned by StartANCVPayment.
-func (ct *Controller) GetANCVPaymentStatus(c echo.Context) error {
+func (ct *Controller) GetANCVPaymentStatus(c *echo.Context) error {
 	if !ct.asso.SupportANCVConnect || ct.ancvClient == nil {
 		return errors.New("Le paiement par Chèque-Vacances Connect n'est pas disponible.")
 	}
@@ -147,7 +147,7 @@ func (ct *Controller) GetANCVPaymentStatus(c echo.Context) error {
 // Le corps du webhook n'est pas signé (§5.1.4, p. 46). L'http.Header et le
 // montant sont donc relus depuis l'API de demande d'état (§4.5.3, p. 23) avant
 // d'enregistrer quoi que ce soit.
-func (ct *Controller) HandleANCVPaymentNotification(c echo.Context) error {
+func (ct *Controller) HandleANCVPaymentNotification(c *echo.Context) error {
 	if ct.ancvClient == nil {
 		return errors.New("Le paiement par Chèque-Vacances Connect n'est pas disponible.")
 	}

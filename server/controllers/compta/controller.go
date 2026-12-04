@@ -14,8 +14,8 @@ import (
 	"registro/utils"
 
 	"github.com/golang-jwt/jwt/v5"
-	echojwt "github.com/labstack/echo-jwt/v4"
-	"github.com/labstack/echo/v4"
+	echojwt "github.com/labstack/echo-jwt/v5"
+	"github.com/labstack/echo/v5"
 )
 
 type Controller struct {
@@ -56,7 +56,7 @@ type UserMeta struct {
 func (ct *Controller) JWTMiddleware() echo.MiddlewareFunc {
 	config := echojwt.Config{
 		SigningKey:    ct.key[:],
-		NewClaimsFunc: func(c echo.Context) jwt.Claims { return new(UserMeta) },
+		NewClaimsFunc: func(c *echo.Context) jwt.Claims { return new(UserMeta) },
 	}
 	return echojwt.WithConfig(config)
 }
@@ -65,7 +65,7 @@ func (ct *Controller) JWTMiddleware() echo.MiddlewareFunc {
 func (ct *Controller) JWTMiddlewareForQuery() echo.MiddlewareFunc {
 	config := echojwt.Config{
 		SigningKey:    ct.key[:],
-		NewClaimsFunc: func(c echo.Context) jwt.Claims { return new(UserMeta) },
+		NewClaimsFunc: func(c *echo.Context) jwt.Claims { return new(UserMeta) },
 		TokenLookup:   "query:token",
 	}
 	return echojwt.WithConfig(config)
@@ -91,7 +91,7 @@ func (ct *Controller) newToken(user ca.IdComptaCamp) (string, error) {
 
 // JWTUser expects a JWT authentified request, and must
 // only be used in routes protected by `JWTMiddleware`
-func JWTUser(c echo.Context) ca.IdComptaCamp {
+func JWTUser(c *echo.Context) ca.IdComptaCamp {
 	meta := c.Get("user").(*jwt.Token).Claims.(*UserMeta) // the token is valid here
 	return meta.User
 }
@@ -125,7 +125,7 @@ type LogginOut struct {
 // Loggin parse the user key, detecting if the user is an admin
 // or a directeur.
 // It also accept an already emitted token, checking its validity.
-func (ct *Controller) Loggin(c echo.Context) error {
+func (ct *Controller) Loggin(c *echo.Context) error {
 	isAdmin := utils.QueryParamBool(c, "isAdmin")
 	key := c.QueryParam("key")
 

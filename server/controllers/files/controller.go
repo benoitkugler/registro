@@ -28,7 +28,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // Controller exposes a global API for files,
@@ -45,7 +45,7 @@ func NewController(db *sql.DB, key crypto.Encrypter, files fs.FileSystem, asso c
 	return &Controller{db, key, files, asso}
 }
 
-func (ct *Controller) LoadDocument(c echo.Context) error {
+func (ct *Controller) LoadDocument(c *echo.Context) error {
 	key := c.QueryParam("key")
 	id, err := crypto.DecryptID[fs.IdFile](ct.key, key)
 	if err != nil {
@@ -64,7 +64,7 @@ func (ct *Controller) LoadDocument(c echo.Context) error {
 }
 
 // LoadMiniature returns a placeholder image on error
-func (ct *Controller) LoadMiniature(c echo.Context) error {
+func (ct *Controller) LoadMiniature(c *echo.Context) error {
 	key := c.QueryParam("key")
 	id, err := crypto.DecryptID[fs.IdFile](ct.key, key)
 	if err != nil {
@@ -81,7 +81,7 @@ func (ct *Controller) LoadMiniature(c echo.Context) error {
 
 // SetBlobHeader sets Content-Disposition and Content-Length headers
 // and returns the mime type
-func SetBlobHeader(c echo.Context, content []byte, name string) string {
+func SetBlobHeader(c *echo.Context, content []byte, name string) string {
 	u := url.URL{Path: name}
 	name = u.String()
 	c.Response().Header().Set("Content-Disposition", "attachment; filename="+name)

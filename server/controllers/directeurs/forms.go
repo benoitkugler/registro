@@ -8,7 +8,7 @@ import (
 	cps "registro/sql/camps"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type FormsOut struct {
@@ -17,7 +17,7 @@ type FormsOut struct {
 }
 
 // FormsLoad returns the forms and answers for the given camp.
-func (ct *Controller) FormsLoad(c echo.Context) error {
+func (ct *Controller) FormsLoad(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.loadForms(user)
 	if err != nil {
@@ -47,7 +47,7 @@ func (ct *Controller) loadForms(user cps.IdCamp) (FormsOut, error) {
 	return FormsOut{Forms: list, AnswersCount: counts}, nil
 }
 
-func (ct *Controller) FormsLoadReponses(c echo.Context) error {
+func (ct *Controller) FormsLoadReponses(c *echo.Context) error {
 	user := JWTUser(c)
 	idForm, err := utils.QueryParamInt[cps.IdForm](c, "id")
 	if err != nil {
@@ -111,7 +111,7 @@ func (ct *Controller) loadFormReponses(idForm cps.IdForm, user cps.IdCamp) (Form
 }
 
 // FormsCreate create a new, empty form, for the given camp
-func (ct *Controller) FormsCreate(c echo.Context) error {
+func (ct *Controller) FormsCreate(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.createForm(user)
 	if err != nil {
@@ -128,7 +128,7 @@ func (ct *Controller) createForm(user cps.IdCamp) (cps.Form, error) {
 	return out, nil
 }
 
-func (ct *Controller) FormsUpdate(c echo.Context) error {
+func (ct *Controller) FormsUpdate(c *echo.Context) error {
 	user := JWTUser(c)
 	var args cps.Form
 	if err := c.Bind(&args); err != nil {
@@ -194,7 +194,7 @@ func (ct *Controller) updateForm(args cps.Form, user cps.IdCamp) error {
 	return nil
 }
 
-func (ct *Controller) FormsDelete(c echo.Context) error {
+func (ct *Controller) FormsDelete(c *echo.Context) error {
 	user := JWTUser(c)
 	id, err := utils.QueryParamInt[cps.IdForm](c, "id")
 	if err != nil {

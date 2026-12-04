@@ -18,7 +18,7 @@ import (
 	"registro/sql/shared"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type TauxExt struct {
@@ -26,7 +26,7 @@ type TauxExt struct {
 	Description string
 }
 
-func (ct *Controller) CampsGetTaux(c echo.Context) error {
+func (ct *Controller) CampsGetTaux(c *echo.Context) error {
 	out, err := ct.loadTaux()
 	if err != nil {
 		return err
@@ -57,7 +57,7 @@ type CampHeader struct {
 	URLDirecteur    string // with loggin access
 }
 
-func (ct *Controller) CampsGet(c echo.Context) error {
+func (ct *Controller) CampsGet(c *echo.Context) error {
 	l, err := ct.getCamps(c.Request().Host)
 	if err != nil {
 		return err
@@ -135,7 +135,7 @@ type CampsCreateManyIn struct {
 	Count int
 }
 
-func (ct *Controller) CampsCreateMany(c echo.Context) error {
+func (ct *Controller) CampsCreateMany(c *echo.Context) error {
 	var args CampsCreateManyIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -169,7 +169,7 @@ func (ct *Controller) createManyCamp(args CampsCreateManyIn, host string) (out [
 	return out, err
 }
 
-func (ct *Controller) CampsCreate(c echo.Context) error {
+func (ct *Controller) CampsCreate(c *echo.Context) error {
 	out, err := ct.createCamp(c.Request().Host)
 	if err != nil {
 		return err
@@ -227,7 +227,7 @@ func (ct *Controller) createCamp(host string) (CampHeader, error) {
 	return CampHeader{camp.Ext(), taux, cps.StatistiquesInscrits{}, nil, false, "", directeurURL}, nil
 }
 
-func (ct *Controller) CampsUpdate(c echo.Context) error {
+func (ct *Controller) CampsUpdate(c *echo.Context) error {
 	var args cps.Camp
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -293,7 +293,7 @@ type CampsSetTauxIn struct {
 // CampsSetTaux permet à l'utilisateur de changer le Taux
 // utilisé par un séjour donné, à condition qu'il n'y ait
 // pas encore de participants.
-func (ct *Controller) CampsSetTaux(c echo.Context) error {
+func (ct *Controller) CampsSetTaux(c *echo.Context) error {
 	var args CampsSetTauxIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -336,7 +336,7 @@ func (ct *Controller) setTaux(args CampsSetTauxIn) (out ds.Taux, _ error) {
 
 // CampsDelete supprime un camp SANS participants ni équipiers,
 // renvoie une erreur sinon.
-func (ct *Controller) CampsDelete(c echo.Context) error {
+func (ct *Controller) CampsDelete(c *echo.Context) error {
 	id, err := utils.QueryParamInt[cps.IdCamp](c, "id")
 	if err != nil {
 		return err
@@ -393,7 +393,7 @@ type OuvreInscriptionsIn struct {
 
 // CampsOuvreInscriptions est un raccourci permettant d'ouvrir
 // d'un coup plusieurs séjours.
-func (ct *Controller) CampsOuvreInscriptions(c echo.Context) error {
+func (ct *Controller) CampsOuvreInscriptions(c *echo.Context) error {
 	var args OuvreInscriptionsIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -424,7 +424,7 @@ func (ct *Controller) ouvreInscriptions(args OuvreInscriptionsIn) error {
 
 // Documents
 
-func (ct *Controller) CampsDocuments(c echo.Context) error {
+func (ct *Controller) CampsDocuments(c *echo.Context) error {
 	id, err := utils.QueryParamInt[cps.IdCamp](c, "idCamp")
 	if err != nil {
 		return err
@@ -493,7 +493,7 @@ func (ct *Controller) getCampDocument(id cps.IdCamp) (FilesCamp, error) {
 	return out, nil
 }
 
-func (ct *Controller) CampsDownloadParticipants(c echo.Context) error {
+func (ct *Controller) CampsDownloadParticipants(c *echo.Context) error {
 	year, err := utils.QueryParamInt[int](c, "year")
 	if err != nil {
 		return err
@@ -558,7 +558,7 @@ type ProjetSpiOut struct {
 	Directeur pr.Personne // may be empty
 }
 
-func (ct *Controller) CampsLoadProjetSpi(c echo.Context) error {
+func (ct *Controller) CampsLoadProjetSpi(c *echo.Context) error {
 	idCamp, err := utils.QueryParamInt[cps.IdCamp](c, "idCamp")
 	if err != nil {
 		return err

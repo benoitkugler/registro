@@ -13,7 +13,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // QuotientFamilialDetectionStatus décrit l'issue de la détection
@@ -90,7 +90,7 @@ type QuotientFamilialValidateIn struct {
 
 // DossiersValidateQuotientFamilial valide ou refuse l'attestation,
 // et applique le quotient familial retenu aux participants du dossier.
-func (ct *Controller) DossiersValidateQuotientFamilial(c echo.Context) error {
+func (ct *Controller) DossiersValidateQuotientFamilial(c *echo.Context) error {
 	var args QuotientFamilialValidateIn
 	if err := c.Bind(&args); err != nil {
 		return err

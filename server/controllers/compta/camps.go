@@ -13,7 +13,7 @@ import (
 	ca "registro/sql/compta"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type CampHeader struct {
@@ -71,7 +71,7 @@ type ComptaExt struct {
 // GetCamps returns the list of existing camps, even
 // the ones for which no compta entry exist yet.
 // Admin only
-func (ct *Controller) GetCamps(c echo.Context) error {
+func (ct *Controller) GetCamps(c *echo.Context) error {
 	user := JWTUser(c)
 	if user != userAdmin {
 		return errAccess
@@ -114,7 +114,7 @@ func (ct *Controller) getCamps(host string) (out []CampHeader, _ error) {
 	return out, nil
 }
 
-func (ct *Controller) GetCompta(c echo.Context) error {
+func (ct *Controller) GetCompta(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idCompta, err := utils.QueryParamInt[ca.IdComptaCamp](c, "IdCompta")
@@ -153,7 +153,7 @@ func (ct *Controller) getCompta(host string, id ca.IdComptaCamp) (CampHeader, er
 	return newCampHeader(camp, compta, records, host, ct.key), nil
 }
 
-func (ct *Controller) CreateCompta(c echo.Context) error {
+func (ct *Controller) CreateCompta(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idCamp, err := utils.QueryParamInt[cps.IdCamp](c, "IdCamp")
@@ -173,7 +173,7 @@ func (ct *Controller) CreateCompta(c echo.Context) error {
 	return c.JSON(200, co)
 }
 
-func (ct *Controller) DeleteCompta(c echo.Context) error {
+func (ct *Controller) DeleteCompta(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idC, err := utils.QueryParamInt[ca.IdComptaCamp](c, "IdCompta")
@@ -225,7 +225,7 @@ func (ct *Controller) deleteCompta(id ca.IdComptaCamp) error {
 	return nil
 }
 
-func (ct *Controller) UpdateCompta(c echo.Context) error {
+func (ct *Controller) UpdateCompta(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args ComptaExt

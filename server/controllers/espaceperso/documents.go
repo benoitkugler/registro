@@ -16,7 +16,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type Charte struct {
@@ -130,7 +130,7 @@ func (dp DemandePersonne) toFill() bool {
 	return false
 }
 
-func (ct *Controller) LoadDocuments(c echo.Context) error {
+func (ct *Controller) LoadDocuments(c *echo.Context) error {
 	token := c.QueryParam("token")
 	id, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -319,7 +319,7 @@ func loadDocuments(db ds.DB, key crypto.Encrypter, dossier logic.Dossier, settin
 	return out, nil
 }
 
-func (ct *Controller) UploadDocument(c echo.Context) error {
+func (ct *Controller) UploadDocument(c *echo.Context) error {
 	token := c.QueryParam("token")
 	idDossier, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -366,7 +366,7 @@ func (ct *Controller) uploadDocument(idDossier ds.IdDossier, idDemande fs.IdDema
 	return logic.NewPublicFile(ct.key, file), nil
 }
 
-func (ct *Controller) DeleteDocument(c echo.Context) error {
+func (ct *Controller) DeleteDocument(c *echo.Context) error {
 	key := c.QueryParam("key")
 	_, err := filesAPI.Delete(ct.db, ct.key, ct.files, key)
 	if err != nil {
@@ -375,7 +375,7 @@ func (ct *Controller) DeleteDocument(c echo.Context) error {
 	return c.NoContent(200)
 }
 
-func (ct *Controller) AccepteCharte(c echo.Context) error {
+func (ct *Controller) AccepteCharte(c *echo.Context) error {
 	token := c.QueryParam("token")
 	idDossier, err := crypto.DecryptID[ds.IdDossier](ct.key, token)
 	if err != nil {
@@ -421,7 +421,7 @@ type UpdateFormIn struct {
 }
 
 // UpdateForm fills one form for one participant
-func (ct *Controller) UpdateForm(c echo.Context) error {
+func (ct *Controller) UpdateForm(c *echo.Context) error {
 	var args UpdateFormIn
 	if err := c.Bind(&args); err != nil {
 		return err

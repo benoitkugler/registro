@@ -14,7 +14,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type CreateEquipierIn struct {
@@ -23,7 +23,7 @@ type CreateEquipierIn struct {
 	Roles      cps.Roles // to select default Demandes
 }
 
-func (ct *Controller) CampsCreateEquipier(c echo.Context) error {
+func (ct *Controller) CampsCreateEquipier(c *echo.Context) error {
 	var args CreateEquipierIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -52,7 +52,7 @@ func (ct *Controller) createEquipier(args CreateEquipierIn) (out cps.Equipier, _
 	return out, err
 }
 
-func (ct *Controller) CampUpdateEquipier(c echo.Context) error {
+func (ct *Controller) CampUpdateEquipier(c *echo.Context) error {
 	var args cps.Equipier
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -72,7 +72,7 @@ func (ct *Controller) updateEquipier(args cps.Equipier) error {
 	return nil
 }
 
-func (ct *Controller) CampsDownloadEquipiers(c echo.Context) error {
+func (ct *Controller) CampsDownloadEquipiers(c *echo.Context) error {
 	idCamp, err := utils.QueryParamInt[cps.IdCamp](c, "idCamp")
 	if err != nil {
 		return err

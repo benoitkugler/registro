@@ -10,13 +10,13 @@ import (
 	in "registro/sql/inscriptions"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // InscriptionsGetPending returns the [Inscription] waiting for
 // the mail adress to be validated. It is usually a "user" error,
 // requiring manual handling by the admin.
-func (ct *Controller) InscriptionsGetPending(c echo.Context) error {
+func (ct *Controller) InscriptionsGetPending(c *echo.Context) error {
 	out, err := ct.getPendingInscriptions()
 	if err != nil {
 		return err
@@ -60,7 +60,7 @@ func (ct *Controller) getPendingInscriptions() (PendingInscriptionsOut, error) {
 	return out, nil
 }
 
-func (ct *Controller) InscriptionsDeletePending(c echo.Context) error {
+func (ct *Controller) InscriptionsDeletePending(c *echo.Context) error {
 	id, err := utils.QueryParamInt[in.IdInscription](c, "id")
 	if err != nil {
 		return err
@@ -85,7 +85,7 @@ type UpdatePendingInscriptionIn struct {
 	Mail string
 }
 
-func (ct *Controller) InscriptionsUpdatePending(c echo.Context) error {
+func (ct *Controller) InscriptionsUpdatePending(c *echo.Context) error {
 	var args UpdatePendingInscriptionIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -114,7 +114,7 @@ type RelancePendingInscriptionsIn struct {
 	Ids []in.IdInscription
 }
 
-func (ct *Controller) InscriptionsRelancePending(c echo.Context) error {
+func (ct *Controller) InscriptionsRelancePending(c *echo.Context) error {
 	var args RelancePendingInscriptionsIn
 	if err := c.Bind(&args); err != nil {
 		return err

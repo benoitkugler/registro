@@ -14,7 +14,7 @@ import (
 	"registro/config"
 	"registro/helloasso"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // reference, type
@@ -36,7 +36,7 @@ func readBearer(header string) string {
 	return strings.TrimSpace(key)
 }
 
-func (ct *Controller) checkHorizonKey(c echo.Context) bool {
+func (ct *Controller) checkHorizonKey(c *echo.Context) bool {
 	key := readBearer(c.Request().Header.Get("Authorization"))
 	return key == ct.Horizon.HorizonKey
 }
@@ -58,7 +58,7 @@ type createCheckoutOut struct {
 	RedirectUrl      string `json:"redirectUrl"`
 }
 
-func (ct *Controller) CreateCheckout(c echo.Context) error {
+func (ct *Controller) CreateCheckout(c *echo.Context) error {
 	if !ct.checkHorizonKey(c) {
 		return c.NoContent(401)
 	}
@@ -155,7 +155,7 @@ func loadCheckout(api helloasso.Api, id int32) (checkoutOut, bool, error) {
 	return out, true, nil
 }
 
-func (ct *Controller) GetCheckout(c echo.Context) error {
+func (ct *Controller) GetCheckout(c *echo.Context) error {
 	if !ct.checkHorizonKey(c) {
 		return c.NoContent(401)
 	}
@@ -200,7 +200,7 @@ func (ct *Controller) buildHorizonNotification(notif helloasso.PaymentNotificati
 }
 
 // HandleNotification should be called in the the main handler
-func (ct *Controller) HandleNotification(c echo.Context, notif helloasso.PaymentNotification) error {
+func (ct *Controller) HandleNotification(c *echo.Context, notif helloasso.PaymentNotification) error {
 	// be defensive here, in case the main handler is lazy
 	if notif.Data.Order.FormType != "Checkout" {
 		return nil

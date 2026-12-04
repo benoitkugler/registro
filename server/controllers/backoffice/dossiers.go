@@ -22,7 +22,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 var OffuscateurVirements = newOffuscateur[ds.IdDossier]("IN", 8, 3)
@@ -104,7 +104,7 @@ type SearchDossierOut struct {
 
 // DossiersSearch returns a list of [Dossier] headers
 // matching the given query, sorted by activity time (defined by the messages)
-func (ct *Controller) DossiersSearch(c echo.Context) error {
+func (ct *Controller) DossiersSearch(c *echo.Context) error {
 	_, isFondSoutien := JWTUser(c)
 	var args SearchDossierIn
 	if err := c.Bind(&args); err != nil {
@@ -290,7 +290,7 @@ func match(dossier logic.DossierFinance,
 	return true
 }
 
-func (ct *Controller) DossiersLoad(c echo.Context) error {
+func (ct *Controller) DossiersLoad(c *echo.Context) error {
 	id, err := utils.QueryParamInt[ds.IdDossier](c, "id")
 	if err != nil {
 		return err
@@ -332,7 +332,7 @@ func (ct *Controller) loadDossier(host string, id ds.IdDossier) (DossierDetails,
 	}, nil
 }
 
-func (ct *Controller) DossiersCreate(c echo.Context) error {
+func (ct *Controller) DossiersCreate(c *echo.Context) error {
 	idR, err := utils.QueryParamInt[pr.IdPersonne](c, "idResponsable")
 	if err != nil {
 		return err
@@ -359,7 +359,7 @@ func (ct *Controller) createDossier(idResponsable pr.IdPersonne) (DossierHeader,
 	return DossierHeader{Id: dossier.Id, Responsable: responsable.PrenomNOM()}, nil
 }
 
-func (ct *Controller) DossiersUpdate(c echo.Context) error {
+func (ct *Controller) DossiersUpdate(c *echo.Context) error {
 	var args ds.Dossier
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -397,7 +397,7 @@ func (ct *Controller) updateDossier(args ds.Dossier) (string, error) {
 	return responsable.PrenomNOM(), nil
 }
 
-func (ct *Controller) DossiersDelete(c echo.Context) error {
+func (ct *Controller) DossiersDelete(c *echo.Context) error {
 	id, err := utils.QueryParamInt[ds.IdDossier](c, "id")
 	if err != nil {
 		return err
@@ -454,7 +454,7 @@ func (ct *Controller) deleteDossier(id ds.IdDossier) error {
 
 // gestion des aides
 
-func (ct *Controller) StructureaidesGet(c echo.Context) error {
+func (ct *Controller) StructureaidesGet(c *echo.Context) error {
 	out, err := cps.SelectAllStructureaides(ct.db)
 	if err != nil {
 		return err
@@ -462,7 +462,7 @@ func (ct *Controller) StructureaidesGet(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) StructureaideCreate(c echo.Context) error {
+func (ct *Controller) StructureaideCreate(c *echo.Context) error {
 	out, err := cps.Structureaide{}.Insert(ct.db)
 	if err != nil {
 		return utils.SQLError(err)
@@ -470,7 +470,7 @@ func (ct *Controller) StructureaideCreate(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) StructureaideUpdate(c echo.Context) error {
+func (ct *Controller) StructureaideUpdate(c *echo.Context) error {
 	var args cps.Structureaide
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -483,7 +483,7 @@ func (ct *Controller) StructureaideUpdate(c echo.Context) error {
 }
 
 // return an error if aide are already declared
-func (ct *Controller) StructureaideDelete(c echo.Context) error {
+func (ct *Controller) StructureaideDelete(c *echo.Context) error {
 	id, err := utils.QueryParamInt[cps.IdStructureaide](c, "id")
 	if err != nil {
 		return err
@@ -515,7 +515,7 @@ type AidesCreateIn struct {
 	IdStructure   cps.IdStructureaide
 }
 
-func (ct *Controller) AidesCreate(c echo.Context) error {
+func (ct *Controller) AidesCreate(c *echo.Context) error {
 	var args AidesCreateIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -584,7 +584,7 @@ func attachAideJustificatif(tx *sql.Tx, idAide cps.IdAide, idParticipant cps.IdP
 	}.Insert(tx)
 }
 
-func (ct *Controller) AidesUpdate(c echo.Context) error {
+func (ct *Controller) AidesUpdate(c *echo.Context) error {
 	var args cps.Aide
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -621,7 +621,7 @@ func (ct *Controller) updateAide(args cps.Aide) error {
 	return nil
 }
 
-func (ct *Controller) AidesJustificatifUpload(c echo.Context) error {
+func (ct *Controller) AidesJustificatifUpload(c *echo.Context) error {
 	id, err := utils.QueryParamInt[cps.IdAide](c, "idAide")
 	if err != nil {
 		return err
@@ -682,7 +682,7 @@ func (ct *Controller) uploadAideJustificatif(idAide cps.IdAide, content []byte, 
 	return out, err
 }
 
-func (ct *Controller) AidesJustificatifDelete(c echo.Context) error {
+func (ct *Controller) AidesJustificatifDelete(c *echo.Context) error {
 	id, err := utils.QueryParamInt[cps.IdAide](c, "idAide")
 	if err != nil {
 		return err
@@ -713,7 +713,7 @@ func (ct *Controller) deleteAideJustificatif(id cps.IdAide) error {
 	})
 }
 
-func (ct *Controller) AidesDelete(c echo.Context) error {
+func (ct *Controller) AidesDelete(c *echo.Context) error {
 	id, err := utils.QueryParamInt[cps.IdAide](c, "id")
 	if err != nil {
 		return err
@@ -754,7 +754,7 @@ func (ct *Controller) deleteAide(id cps.IdAide) error {
 	return nil
 }
 
-func (ct *Controller) PaiementsCreate(c echo.Context) error {
+func (ct *Controller) PaiementsCreate(c *echo.Context) error {
 	_, isFondSoutien := JWTUser(c)
 
 	idDossier, err := utils.QueryParamInt[ds.IdDossier](c, "idDossier")
@@ -793,7 +793,7 @@ func (ct *Controller) createPaiement(isFondSoutien bool, idDossier ds.IdDossier)
 	return out, nil
 }
 
-func (ct *Controller) PaiementsUpdate(c echo.Context) error {
+func (ct *Controller) PaiementsUpdate(c *echo.Context) error {
 	var args ds.Paiement
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -841,7 +841,7 @@ func (ct *Controller) updatePaiement(args ds.Paiement) error {
 	return nil
 }
 
-func (ct *Controller) PaiementsDelete(c echo.Context) error {
+func (ct *Controller) PaiementsDelete(c *echo.Context) error {
 	id, err := utils.QueryParamInt[ds.IdPaiement](c, "id")
 	if err != nil {
 		return err
@@ -863,7 +863,7 @@ type DossiersMergeIn struct {
 // d'un dossier vers un autre, avant de supprimer le dossier
 // maintenant vide.
 // Un mail de notification au responsable du dossier supprimé peut être envoyé.
-func (ct *Controller) DossiersMerge(c echo.Context) error {
+func (ct *Controller) DossiersMerge(c *echo.Context) error {
 	var args DossiersMergeIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -927,7 +927,7 @@ func (ct *Controller) mergeDossier(host string, args DossiersMergeIn) error {
 	})
 }
 
-func (ct *Controller) DossierSolde(c echo.Context) error {
+func (ct *Controller) DossierSolde(c *echo.Context) error {
 	id, err := utils.QueryParamInt[ds.IdDossier](c, "id")
 	if err != nil {
 		return err
@@ -977,7 +977,7 @@ type RemisesHintIn struct {
 	IdCamps []cps.IdCamp
 }
 
-func (ct *Controller) DossiersRemisesHint(c echo.Context) error {
+func (ct *Controller) DossiersRemisesHint(c *echo.Context) error {
 	var args RemisesHintIn
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -1113,7 +1113,7 @@ func (ct *Controller) estimeRemises(db *sql.DB, ids []cps.IdCamp) ([]RemisesHint
 	return estimeRemises(loader, dossiers, equipiers, equipiersP, hints, true), nil
 }
 
-func (ct *Controller) DossiersApplyRemisesHints(c echo.Context) error {
+func (ct *Controller) DossiersApplyRemisesHints(c *echo.Context) error {
 	var args []RemisesHint
 	if err := c.Bind(&args); err != nil {
 		return err

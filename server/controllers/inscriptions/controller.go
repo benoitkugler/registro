@@ -26,7 +26,7 @@ import (
 	sh "registro/sql/shared"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // La procédure d'inscription se déroule en 4 temps :
@@ -68,7 +68,7 @@ const preinscriptionKey = "preinscription"
 
 // InitInscription renvoie les paramètres de l'association et
 // la valeur initiale de l'inscription, possiblement déterminée par la préinscription
-func (ct *Controller) InitInscription(c echo.Context) error {
+func (ct *Controller) InitInscription(c *echo.Context) error {
 	preinscription := c.QueryParam(preinscriptionKey) // optionnel
 
 	out, err := ct.initInscription(preinscription)
@@ -206,7 +206,7 @@ func newCampExt(camp cps.Camp, taux ds.Taux, direction []pr.Personne, participan
 	}
 }
 
-func (ct *Controller) GetCamps(c echo.Context) error {
+func (ct *Controller) GetCamps(c *echo.Context) error {
 	_, out, err := ct.LoadCamps()
 	if err != nil {
 		return err
@@ -286,7 +286,7 @@ func (ct *Controller) LoadCamps() (cps.Camps, []CampExt, error) {
 }
 
 // CheckParticipant renvoie un avertissement si le participant n'est pas valide.
-func (ct *Controller) CheckParticipant(c echo.Context) error {
+func (ct *Controller) CheckParticipant(c *echo.Context) error {
 	var args Participant
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -401,7 +401,7 @@ type SearchHistoryOut struct {
 
 // SearchHistory analyse l'adresse mail donnée et envoie
 // un lien d'inscription rapide aux personnes concernées.
-func (ct *Controller) SearchHistory(c echo.Context) error {
+func (ct *Controller) SearchHistory(c *echo.Context) error {
 	mail := c.QueryParam("mail")
 	candidats, err := ct.chercheMail(mail)
 	if err != nil {
@@ -513,7 +513,7 @@ func (ct *Controller) decodePreinscription(crypted string) (insc Inscription, _ 
 
 // SaveInscription vérifie et sauvegarde l'inscription, et
 // demande une confirmation par mail.
-func (ct *Controller) SaveInscription(c echo.Context) error {
+func (ct *Controller) SaveInscription(c *echo.Context) error {
 	var args Inscription
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -649,7 +649,7 @@ const queryParamIdInscription = "insc-token"
 
 // ConfirmeInscription valide l'inscription et crée le [Dossier] associé,
 // redirigeant ensuite vers l'espace perso.
-func (ct *Controller) ConfirmeInscription(c echo.Context) error {
+func (ct *Controller) ConfirmeInscription(c *echo.Context) error {
 	idCrypted := c.QueryParam(queryParamIdInscription)
 	id, err := crypto.DecryptID[in.IdInscription](ct.key, idCrypted)
 	if err != nil {

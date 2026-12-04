@@ -22,8 +22,8 @@ import (
 	pr "registro/sql/personnes"
 
 	"github.com/golang-jwt/jwt/v5"
-	echojwt "github.com/labstack/echo-jwt/v4"
-	"github.com/labstack/echo/v4"
+	echojwt "github.com/labstack/echo-jwt/v5"
+	"github.com/labstack/echo/v5"
 )
 
 type Controller struct {
@@ -69,7 +69,7 @@ type customClaims struct {
 func (ct *Controller) JWTMiddleware() echo.MiddlewareFunc {
 	config := echojwt.Config{
 		SigningKey:    ct.key[:],
-		NewClaimsFunc: func(c echo.Context) jwt.Claims { return new(customClaims) },
+		NewClaimsFunc: func(c *echo.Context) jwt.Claims { return new(customClaims) },
 	}
 	return echojwt.WithConfig(config)
 }
@@ -78,7 +78,7 @@ func (ct *Controller) JWTMiddleware() echo.MiddlewareFunc {
 func (ct *Controller) JWTMiddlewareForQuery() echo.MiddlewareFunc {
 	config := echojwt.Config{
 		SigningKey:    ct.key[:],
-		NewClaimsFunc: func(c echo.Context) jwt.Claims { return new(customClaims) },
+		NewClaimsFunc: func(c *echo.Context) jwt.Claims { return new(customClaims) },
 		TokenLookup:   "query:token",
 	}
 	return echojwt.WithConfig(config)
@@ -107,7 +107,7 @@ func (ct *Controller) NewToken(idCamp cps.IdCamp) (string, error) {
 
 // JWTUser expects a JWT authentified request, and must
 // only be used in routes protected by [Controller.JWTMiddleware] or [Controller.JWTMiddlewareForQuery]
-func JWTUser(c echo.Context) (idCamp cps.IdCamp) {
+func JWTUser(c *echo.Context) (idCamp cps.IdCamp) {
 	meta := c.Get("user").(*jwt.Token).Claims.(*customClaims) // the token is valid here
 	return meta.IdCamp
 }
@@ -122,7 +122,7 @@ type LogginOut struct {
 
 // Loggin is called to enter the web app,
 // and returns a token if the password is valid.
-func (ct *Controller) Loggin(c echo.Context) error {
+func (ct *Controller) Loggin(c *echo.Context) error {
 	password := c.QueryParam("password")
 	id, err := utils.QueryParamInt[cps.IdCamp](c, "idCamp")
 	if err != nil {
@@ -216,7 +216,7 @@ func (ct *Controller) findDirecteur(id cps.IdCamp) (pr.Personne, bool, error) {
 
 // ---------------------------- shared API ----------------------------
 
-func (ct *Controller) GetCamps(c echo.Context) error {
+func (ct *Controller) GetCamps(c *echo.Context) error {
 	out, err := logic.LoadCamps(ct.db)
 	if err != nil {
 		return err
@@ -224,7 +224,7 @@ func (ct *Controller) GetCamps(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) SelectPersonne(c echo.Context) error {
+func (ct *Controller) SelectPersonne(c *echo.Context) error {
 	search := c.QueryParam("search")
 	out, err := logic.SelectPersonne(ct.db, search, true)
 	if err != nil {

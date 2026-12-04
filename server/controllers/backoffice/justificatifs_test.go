@@ -16,7 +16,7 @@ import (
 	pr "registro/sql/personnes"
 	tu "registro/utils/testutils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 func TestDownloadJustificatifsCustomDestinataire(t *testing.T) {
@@ -54,7 +54,7 @@ func TestDownloadJustificatifsCustomDestinataire(t *testing.T) {
 
 	ct := Controller{db: db.DB, asso: asso}
 
-	download := func(args JustificatifDownloadIn, handler func(echo.Context) error) *httptest.ResponseRecorder {
+	download := func(args JustificatifDownloadIn, handler func(*echo.Context) error) *httptest.ResponseRecorder {
 		body, err := json.Marshal(args)
 		tu.AssertNoErr(t, err)
 		req := httptest.NewRequest(http.MethodPost, "/", bytes.NewReader(body))
@@ -74,7 +74,7 @@ func TestDownloadJustificatifsCustomDestinataire(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		name    string
-		handler func(echo.Context) error
+		handler func(*echo.Context) error
 	}{
 		{"attestation", ct.DossiersDownloadAttestationPresence},
 		{"facture", ct.DossiersDownloadFacture},

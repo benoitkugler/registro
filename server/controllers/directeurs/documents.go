@@ -19,7 +19,7 @@ import (
 	pr "registro/sql/personnes"
 	"registro/utils"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 var errNoDir = errors.New("Aucun directeur n'est déclaré pour ce camp !")
@@ -45,7 +45,7 @@ type DemandeDirecteur struct {
 	File    logic.PublicFile // valid if Demande.IdFile is non zero
 }
 
-func (ct *Controller) DocumentsGet(c echo.Context) error {
+func (ct *Controller) DocumentsGet(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.getDocuments(user)
 	if err != nil {
@@ -131,7 +131,7 @@ func (ct *Controller) getDocuments(id cps.IdCamp) (DocumentsOut, error) {
 	return out, nil
 }
 
-func (ct *Controller) DocumentsUpdateToShow(c echo.Context) error {
+func (ct *Controller) DocumentsUpdateToShow(c *echo.Context) error {
 	user := JWTUser(c)
 
 	var args cps.DocumentsToShow
@@ -158,7 +158,7 @@ func (ct *Controller) updateToShow(id cps.IdCamp, args cps.DocumentsToShow) erro
 	return nil
 }
 
-func (ct *Controller) DocumentsUploadToDownload(c echo.Context) error {
+func (ct *Controller) DocumentsUploadToDownload(c *echo.Context) error {
 	user := JWTUser(c)
 
 	header, err := c.FormFile("document")
@@ -201,7 +201,7 @@ func (ct *Controller) uploadToDownload(idCamp cps.IdCamp, content []byte, filena
 	return logic.NewPublicFile(ct.key, file), nil
 }
 
-func (ct *Controller) DocumentsDeleteToDownload(c echo.Context) error {
+func (ct *Controller) DocumentsDeleteToDownload(c *echo.Context) error {
 	key := c.QueryParam("key")
 	_, err := fsAPI.Delete(ct.db, ct.key, ct.files, key)
 	if err != nil {
@@ -211,7 +211,7 @@ func (ct *Controller) DocumentsDeleteToDownload(c echo.Context) error {
 }
 
 // DocumentsApplyDemande applique une demande déjà existante au séjour
-func (ct *Controller) DocumentsApplyDemande(c echo.Context) error {
+func (ct *Controller) DocumentsApplyDemande(c *echo.Context) error {
 	user := JWTUser(c)
 	idDemande, err := utils.QueryParamInt[fs.IdDemande](c, "idDemande")
 	if err != nil {
@@ -247,7 +247,7 @@ func (ct *Controller) applyDemande(idCamp cps.IdCamp, idDemande fs.IdDemande) (D
 }
 
 // DocumentsUnapplyDemande remove the link object, not the demande it self
-func (ct *Controller) DocumentsUnapplyDemande(c echo.Context) error {
+func (ct *Controller) DocumentsUnapplyDemande(c *echo.Context) error {
 	user := JWTUser(c)
 	idDemande, err := utils.QueryParamInt[fs.IdDemande](c, "idDemande")
 	if err != nil {
@@ -271,7 +271,7 @@ func (ct *Controller) unapplyDemande(id cps.IdCamp, idDemande fs.IdDemande) erro
 // DocumentsCreateDemande creates a new [Demande], linked to
 // the directeur.
 // It returns an error if there is no directeur.
-func (ct *Controller) DocumentsCreateDemande(c echo.Context) error {
+func (ct *Controller) DocumentsCreateDemande(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.createDemande(user)
 	if err != nil {
@@ -299,7 +299,7 @@ func (ct *Controller) createDemande(id cps.IdCamp) (DemandeDirecteur, error) {
 	return DemandeDirecteur{Demande: demande}, nil
 }
 
-func (ct *Controller) DocumentsUpdateDemande(c echo.Context) error {
+func (ct *Controller) DocumentsUpdateDemande(c *echo.Context) error {
 	user := JWTUser(c)
 	var args fs.Demande
 	if err := c.Bind(&args); err != nil {
@@ -348,7 +348,7 @@ func (ct *Controller) updateDemande(id cps.IdCamp, args fs.Demande) error {
 
 // DocumentsDeleteDemande deletes the Demande and all associated files,
 // if any.
-func (ct *Controller) DocumentsDeleteDemande(c echo.Context) error {
+func (ct *Controller) DocumentsDeleteDemande(c *echo.Context) error {
 	user := JWTUser(c)
 	id, err := utils.QueryParamInt[fs.IdDemande](c, "idDemande")
 	if err != nil {
@@ -391,7 +391,7 @@ func (ct *Controller) deleteDemande(user cps.IdCamp, id fs.IdDemande) error {
 	})
 }
 
-func (ct *Controller) DocumentsUploadDemandeFile(c echo.Context) error {
+func (ct *Controller) DocumentsUploadDemandeFile(c *echo.Context) error {
 	user := JWTUser(c)
 
 	idDemande, err := utils.QueryParamInt[fs.IdDemande](c, "idDemande")
@@ -443,7 +443,7 @@ func (ct *Controller) uploadDemandeFile(user cps.IdCamp, idDemande fs.IdDemande,
 	return logic.NewPublicFile(ct.key, file), nil
 }
 
-func (ct *Controller) DocumentsDeleteDemandeFile(c echo.Context) error {
+func (ct *Controller) DocumentsDeleteDemandeFile(c *echo.Context) error {
 	key := c.QueryParam("key")
 	_, err := fsAPI.Delete(ct.db, ct.key, ct.files, key)
 	if err != nil {
@@ -454,7 +454,7 @@ func (ct *Controller) DocumentsDeleteDemandeFile(c echo.Context) error {
 
 // download API
 
-func (ct *Controller) ParticipantsLoadFiles(c echo.Context) error {
+func (ct *Controller) ParticipantsLoadFiles(c *echo.Context) error {
 	user := JWTUser(c)
 	out, err := ct.loadParticipantsFiles(user)
 	if err != nil {
@@ -480,7 +480,7 @@ type ParticipantFileReviewIn struct {
 	Reason   string
 }
 
-func (ct *Controller) ParticipantsReviewFile(c echo.Context) error {
+func (ct *Controller) ParticipantsReviewFile(c *echo.Context) error {
 	user := JWTUser(c)
 	var args ParticipantFileReviewIn
 	if err := c.Bind(&args); err != nil {
@@ -614,7 +614,7 @@ func (ct *Controller) sendParticipantFileReviewEmails(host string, idCamp cps.Id
 
 // DocumentsStreamFiles télécharge tous les fichiers pour une [Demande],
 // dans une archive .ZIP
-func (ct *Controller) DocumentsStreamFiles(c echo.Context) error {
+func (ct *Controller) DocumentsStreamFiles(c *echo.Context) error {
 	user := JWTUser(c)
 	idDemande, err := utils.QueryParamInt[fs.IdDemande](c, "idDemande")
 	if err != nil {
@@ -680,7 +680,7 @@ func (ct *Controller) selectFilesForDemande(idCamp cps.IdCamp, idDemande fs.IdDe
 	return out, archiveName, nil
 }
 
-func (ct *Controller) DocumentsDownloadFichesSanitaires(c echo.Context) error {
+func (ct *Controller) DocumentsDownloadFichesSanitaires(c *echo.Context) error {
 	user := JWTUser(c)
 	content, name, err := ct.renderFichesSanitaires(user)
 	if err != nil {
@@ -747,7 +747,7 @@ func (ct *Controller) renderFichesSanitaires(idCamp cps.IdCamp) ([]byte, string,
 	return content, name, nil
 }
 
-func (ct *Controller) ParticipantsRelanceDocuments(c echo.Context) error {
+func (ct *Controller) ParticipantsRelanceDocuments(c *echo.Context) error {
 	var args []cps.IdParticipant
 	if err := c.Bind(&args); err != nil {
 		return err
@@ -800,7 +800,7 @@ func (ct *Controller) relanceDocuments(host string, idParticipants []cps.IdParti
 
 // Send API
 
-func (ct *Controller) DocumentsUnlock(c echo.Context) error {
+func (ct *Controller) DocumentsUnlock(c *echo.Context) error {
 	user := JWTUser(c)
 
 	camp, err := cps.SelectCamp(ct.db, user)
@@ -817,7 +817,7 @@ func (ct *Controller) DocumentsUnlock(c echo.Context) error {
 	return c.NoContent(200)
 }
 
-func (ct *Controller) DocumentsUnlockAndSend(c echo.Context) error {
+func (ct *Controller) DocumentsUnlockAndSend(c *echo.Context) error {
 	user := JWTUser(c)
 	it, err := ct.unlockAndSendDocuments(c.Request().Host, user)
 	if err != nil {

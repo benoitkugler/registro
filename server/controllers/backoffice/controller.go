@@ -21,8 +21,8 @@ import (
 	pr "registro/sql/personnes"
 
 	"github.com/golang-jwt/jwt/v5"
-	echojwt "github.com/labstack/echo-jwt/v4"
-	"github.com/labstack/echo/v4"
+	echojwt "github.com/labstack/echo-jwt/v5"
+	"github.com/labstack/echo/v5"
 )
 
 type Controller struct {
@@ -70,7 +70,7 @@ type customClaims struct {
 func (ct *Controller) JWTMiddleware() echo.MiddlewareFunc {
 	config := echojwt.Config{
 		SigningKey:    ct.key[:],
-		NewClaimsFunc: func(c echo.Context) jwt.Claims { return new(customClaims) },
+		NewClaimsFunc: func(c *echo.Context) jwt.Claims { return new(customClaims) },
 	}
 	return echojwt.WithConfig(config)
 }
@@ -79,7 +79,7 @@ func (ct *Controller) JWTMiddleware() echo.MiddlewareFunc {
 func (ct *Controller) JWTMiddlewareForQuery() echo.MiddlewareFunc {
 	config := echojwt.Config{
 		SigningKey:    ct.key[:],
-		NewClaimsFunc: func(c echo.Context) jwt.Claims { return new(customClaims) },
+		NewClaimsFunc: func(c *echo.Context) jwt.Claims { return new(customClaims) },
 		TokenLookup:   "query:token",
 	}
 	return echojwt.WithConfig(config)
@@ -118,7 +118,7 @@ func (ct *Controller) verifyToken(token string) LogginOut {
 
 // JWTUser expects a JWT authentified request, and must
 // only be used in routes protected by [Controller.JWTMiddleware] or [Controller.JWTMiddlewareForQuery]
-func JWTUser(c echo.Context) (isAdmin, isFondSoutien bool) {
+func JWTUser(c *echo.Context) (isAdmin, isFondSoutien bool) {
 	meta := c.Get("user").(*jwt.Token).Claims.(*customClaims) // the token is valid here
 	return meta.IsAdmin, meta.IsFondSoutien
 }
@@ -133,7 +133,7 @@ type LogginOut struct {
 // and returns a token if the password is valid.
 // If a valid token is used instead of the password, it is
 // accepted and return as is.
-func (ct *Controller) Loggin(c echo.Context) error {
+func (ct *Controller) Loggin(c *echo.Context) error {
 	password := c.QueryParam("password")
 	out, err := ct.loggin(password)
 	if err != nil {
@@ -178,7 +178,7 @@ func directeurURL(key crypto.Encrypter, host string, id cps.IdCamp) string {
 
 // ---------------------------------- Shared API ----------------------------------
 
-func (ct *Controller) GetCamps(c echo.Context) error {
+func (ct *Controller) GetCamps(c *echo.Context) error {
 	out, err := logic.LoadCamps(ct.db)
 	if err != nil {
 		return err
@@ -186,7 +186,7 @@ func (ct *Controller) GetCamps(c echo.Context) error {
 	return c.JSON(200, out)
 }
 
-func (ct *Controller) SelectPersonne(c echo.Context) error {
+func (ct *Controller) SelectPersonne(c *echo.Context) error {
 	search := c.QueryParam("search")
 	out, err := logic.SelectPersonne(ct.db, search, true)
 	if err != nil {
