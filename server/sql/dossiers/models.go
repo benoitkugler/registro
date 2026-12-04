@@ -83,6 +83,7 @@ type Paiement struct {
 	Time    time.Time
 	// Label peut stocker le numéro du chèque ou la banque
 	Label string
-	// Details peut stocker un ID externe ou la date d'encaissement d'un chèque
+	// Details peut stocker un ID externe ou la date d'encaissement d'un chèque,
+	// ou encore un hash pour un virement importé
 	Details string
 }

@@ -67,14 +67,219 @@ func TestVirementsImport(t *testing.T) {
 	tu.AssertNoErr(t, json.Unmarshal(response.Body.Bytes(), &rows))
 	tu.Assert(t, len(rows) == 3)
 	tu.Assert(t, rows[0].MatchType == virements.VirementMatchedByIN)
-	tu.Assert(t, len(rows[0].IdDossiers) == 1 && rows[0].IdDossiers[0] == referenceDossier.Id)
-	tu.Assert(t, rows[0].AlreadyMatched)
+	tu.Assert(t, len(rows[0].Dossiers) == 1 && rows[0].Dossiers[0].Id == referenceDossier.Id)
+	tu.Assert(t, rows[0].Dossiers[0].Responsable != "" && rows[0].Dossiers[0].Participants == "")
+	tu.Assert(t, rows[0].AlreadyMatched == virements.ProbablyMatched)
 	tu.Assert(t, rows[1].MatchType == virements.VirementMatchedByPersonName)
-	tu.Assert(t, len(rows[1].IdDossiers) == 1 && rows[1].IdDossiers[0] == nameDossier.Id)
-	tu.Assert(t, !rows[1].AlreadyMatched)
+	tu.Assert(t, len(rows[1].Dossiers) == 1 && rows[1].Dossiers[0].Id == nameDossier.Id)
+	tu.Assert(t, rows[1].AlreadyMatched == virements.NoMatch)
 	tu.Assert(t, rows[2].MatchType == virements.VirementNotMatched)
-	tu.Assert(t, len(rows[2].IdDossiers) == 0)
-	tu.Assert(t, !rows[2].AlreadyMatched)
+	tu.Assert(t, len(rows[2].Dossiers) == 0)
+	tu.Assert(t, rows[2].AlreadyMatched == virements.NoMatch)
+}
+
+func postVirementValidated(t *testing.T, ct Controller, args VirementImportValidatedIn) *httptest.ResponseRecorder {
+	t.Helper()
+	body, err := json.Marshal(args)
+	tu.AssertNoErr(t, err)
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/backoffice/virements/import/validate", bytes.NewReader(body))
+	request.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
+	response := httptest.NewRecorder()
+	tu.AssertNoErr(t, ct.VirementImportValidated(echo.New().NewContext(request, response)))
+	tu.Assert(t, response.Code == http.StatusOK)
+	return response
+}
+
+func newVirementValidatedTestDB(t *testing.T) (Controller, ds.Dossier) {
+	t.Helper()
+	db := tu.NewTestDB(t, "../../migrations/create_1_tables.sql",
+		"../../migrations/create_2_json_funcs.sql", "../../migrations/create_3_constraints.sql",
+		"../../migrations/init.sql")
+	t.Cleanup(db.Remove)
+
+	personne, err := pr.Personne{Identite: pr.Identite{Prenom: "Alice", Nom: "Example"}}.Insert(db)
+	tu.AssertNoErr(t, err)
+	dossier, err := ds.Dossier{IdTaux: 1, IdResponsable: personne.Id}.Insert(db)
+	tu.AssertNoErr(t, err)
+	return Controller{db: db.DB}, dossier
+}
+
+func TestVirementImportValidated(t *testing.T) {
+	ct, dossier := newVirementValidatedTestDB(t)
+
+	args := VirementImportValidatedIn{
+		IdDossier: dossier.Id,
+		Transaction: virements.Transaction{
+			Date:     shared.NewDate(2026, 10, 1),
+			Libelle:  "VIR MME ALICE EXAMPLE DON",
+			Montant:  3000,
+			Currency: ds.Euros,
+		},
+		Match: virements.Match{Reference: "IN0017", PersonName: "Alice Example", Donation: true},
+		Label: "VIR MME ALICE EXAMPLE DON", // front-end default : Transaction.Libelle
+	}
+	response := postVirementValidated(t, ct, args)
+
+	var paiement ds.Paiement
+	tu.AssertNoErr(t, json.Unmarshal(response.Body.Bytes(), &paiement))
+	tu.Assert(t, paiement.Id != 0)
+	tu.Assert(t, paiement.IdDossier == dossier.Id)
+	tu.Assert(t, paiement.Mode == ds.Virement)
+	tu.Assert(t, !paiement.IsRemboursement)
+	tu.Assert(t, paiement.Montant == ds.NewEuros(30))
+	tu.Assert(t, paiement.Payeur == "Alice Example")
+	tu.Assert(t, paiement.Label == args.Label)
+	tu.Assert(t, paiement.Details == virementTransactionID(args.Transaction))
+	tu.Assert(t, paiement.Time.Equal(args.Transaction.Date.Time()))
+
+	stored, err := ds.SelectPaiement(ct.db, paiement.Id)
+	tu.AssertNoErr(t, err)
+	tu.Assert(t, stored.IdDossier == paiement.IdDossier)
+	tu.Assert(t, stored.Montant == paiement.Montant)
+	tu.Assert(t, stored.Payeur == paiement.Payeur)
+	tu.Assert(t, stored.Label == paiement.Label)
+	tu.Assert(t, stored.Details == paiement.Details)
+	tu.Assert(t, stored.Time.Equal(paiement.Time))
+}
+
+func TestVirementImportValidatedRemboursement(t *testing.T) {
+	ct, dossier := newVirementValidatedTestDB(t)
+
+	args := VirementImportValidatedIn{
+		IdDossier: dossier.Id,
+		Transaction: virements.Transaction{
+			Date:     shared.NewDate(2026, 10, 1),
+			Libelle:  "VIR MME ALICE EXAMPLE REMBOURSEMENT",
+			Montant:  -4000,
+			Currency: ds.Euros,
+		},
+		Match: virements.Match{PersonName: "Alice Example"},
+		Label: "VIR MME ALICE EXAMPLE REMBOURSEMENT",
+	}
+	response := postVirementValidated(t, ct, args)
+
+	var paiement ds.Paiement
+	tu.AssertNoErr(t, json.Unmarshal(response.Body.Bytes(), &paiement))
+	tu.Assert(t, paiement.IsRemboursement)
+	tu.Assert(t, paiement.Montant == ds.NewEuros(40))
+	tu.Assert(t, paiement.Details == virementTransactionID(args.Transaction))
+}
+
+func TestVirementImportValidatedErrors(t *testing.T) {
+	ct, dossier := newVirementValidatedTestDB(t)
+
+	base := VirementImportValidatedIn{
+		IdDossier: dossier.Id,
+		Transaction: virements.Transaction{
+			Date:     shared.NewDate(2026, 10, 1),
+			Libelle:  "VIR MME ALICE EXAMPLE",
+			Montant:  3000,
+			Currency: ds.Euros,
+		},
+		Match: virements.Match{PersonName: "Alice Example"},
+		Label: "VIR MME ALICE EXAMPLE",
+	}
+	assertErr := func(args VirementImportValidatedIn) {
+		_, err := ct.importValidatedVirement(args)
+		tu.AssertErr(t, err)
+	}
+
+	args := base
+	args.IdDossier = 999999
+	assertErr(args)
+
+	args = base
+	args.Transaction.Currency = ds.Currency(42)
+	assertErr(args)
+
+	args = base
+	args.Transaction.Currency = ds.FrancsSuisse
+	assertErr(args)
+
+	args = base
+	args.Transaction.Montant = 0
+	assertErr(args)
+
+	args = base
+	args.Label = ""
+	assertErr(args)
+}
+
+func TestVirementAlreadyMatchedState(t *testing.T) {
+	transaction := virements.MatchedTransaction{
+		Transaction: virements.Transaction{
+			Date:     shared.NewDate(2026, 10, 1),
+			Libelle:  "VIR MME ALICE EXAMPLE",
+			Montant:  3000,
+			Currency: ds.Euros,
+		},
+		Match: virements.Match{PersonName: "Alice Example"},
+	}
+	date := time.Date(2026, 10, 1, 15, 30, 0, 0, time.UTC)
+
+	tests := []struct {
+		name     string
+		paiement *ds.Paiement
+		want     virements.AlreadyMatched
+	}{
+		{"NoMatch", nil, virements.NoMatch},
+		{
+			"ProbableMatch",
+			&ds.Paiement{Mode: ds.Virement, Montant: ds.NewEuros(30), Time: date, Details: "autre"},
+			virements.ProbablyMatched,
+		},
+		{
+			"UserMatched",
+			&ds.Paiement{
+				Mode: ds.Virement, Montant: ds.NewEuros(30), Time: date,
+				Label: "libellé modifié", Details: virementTransactionID(transaction.Transaction),
+			},
+			virements.UserMatched,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			ct, dossier := newVirementValidatedTestDB(t)
+			if test.paiement != nil {
+				paiement := *test.paiement
+				paiement.IdDossier = dossier.Id
+				_, err := paiement.Insert(ct.db)
+				tu.AssertNoErr(t, err)
+			}
+
+			rows, err := matchVirements(ct.db, []virements.MatchedTransaction{transaction})
+			tu.AssertNoErr(t, err)
+			tu.Assert(t, len(rows) == 1)
+			tu.Assert(t, rows[0].AlreadyMatched == test.want)
+			tu.Assert(t, len(rows[0].Dossiers) == 1 && rows[0].Dossiers[0].Id == dossier.Id)
+			tu.Assert(t, rows[0].Dossiers[0].Responsable == "Alice  EXAMPLE")
+			tu.Assert(t, rows[0].Dossiers[0].Participants == "")
+		})
+	}
+}
+
+func TestVirementImportValidatedSetsUserMatch(t *testing.T) {
+	ct, dossier := newVirementValidatedTestDB(t)
+
+	args := VirementImportValidatedIn{
+		IdDossier: dossier.Id,
+		Transaction: virements.Transaction{
+			Date:     shared.NewDate(2026, 10, 1),
+			Libelle:  "VIR MME ALICE EXAMPLE",
+			Montant:  3000,
+			Currency: ds.Euros,
+		},
+		Match: virements.Match{PersonName: "Alice Example"},
+		Label: "Libellé choisi par le backoffice",
+	}
+	postVirementValidated(t, ct, args)
+
+	rows, err := matchVirements(ct.db, []virements.MatchedTransaction{
+		{Transaction: args.Transaction, Match: args.Match},
+	})
+	tu.AssertNoErr(t, err)
+	tu.Assert(t, len(rows) == 1)
+	tu.Assert(t, rows[0].AlreadyMatched == virements.UserMatched)
 }
 
 func TestVirementsDuplicateDetection(t *testing.T) {
@@ -87,41 +292,41 @@ func TestVirementsDuplicateDetection(t *testing.T) {
 	}{
 		{
 			name:        "matching incoming payment",
-			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 1), Montant: 3000, Monnaie: ds.Euros},
+			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 1), Montant: 3000, Currency: ds.Euros},
 			paiement:    ds.Paiement{Mode: ds.Virement, Montant: ds.NewEuros(30), Time: date},
 			want:        true,
 		},
 		{
 			name:        "matching refund uses negative signed amount",
-			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 1), Montant: -4000, Monnaie: ds.Euros},
+			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 1), Montant: -4000, Currency: ds.Euros},
 			paiement:    ds.Paiement{Mode: ds.Virement, IsRemboursement: true, Montant: ds.NewEuros(40), Time: date},
 			want:        true,
 		},
 		{
 			name:        "different date",
-			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 2), Montant: 3000, Monnaie: ds.Euros},
+			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 2), Montant: 3000, Currency: ds.Euros},
 			paiement:    ds.Paiement{Mode: ds.Virement, Montant: ds.NewEuros(30), Time: date},
 		},
 		{
 			name:        "different currency",
-			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 1), Montant: 3000, Monnaie: ds.FrancsSuisse},
+			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 1), Montant: 3000, Currency: ds.FrancsSuisse},
 			paiement:    ds.Paiement{Mode: ds.Virement, Montant: ds.NewEuros(30), Time: date},
 		},
 		{
 			name:        "different amount",
-			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 1), Montant: 3001, Monnaie: ds.Euros},
+			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 1), Montant: 3001, Currency: ds.Euros},
 			paiement:    ds.Paiement{Mode: ds.Virement, Montant: ds.NewEuros(30), Time: date},
 		},
 		{
 			name:        "different payment mode",
-			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 1), Montant: 3000, Monnaie: ds.Euros},
+			transaction: virements.Transaction{Date: shared.NewDate(2026, 10, 1), Montant: 3000, Currency: ds.Euros},
 			paiement:    ds.Paiement{Mode: ds.Cheque, Montant: ds.NewEuros(30), Time: date},
 		},
 	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got := alreadyMatchedVirements(ds.Paiements{1: test.paiement})
+			got := probablyMatchedVirements(ds.Paiements{1: test.paiement})
 			matched := got.Has(newVirementFingerprint(test.transaction))
 			if matched != test.want {
 				t.Errorf("alreadyMatchedVirements() = %v, want %v", matched, test.want)

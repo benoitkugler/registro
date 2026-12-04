@@ -17,7 +17,7 @@ func TestParseBankWorkbook(t *testing.T) {
 		t.Fatal("ParseBankWorkbook() returned no transactions")
 	}
 	if want := (Transaction{
-		Date: shared.NewDate(2026, 10, 1), Libelle: "JV LIVRET 11 VERS CPTE 01", Montant: 200000, Monnaie: ds.Euros,
+		Date: shared.NewDate(2026, 10, 1), Libelle: "JV LIVRET 11 VERS CPTE 01", Montant: 200000, Currency: ds.Euros,
 	}); got[0].Transaction != want {
 		t.Errorf("first transaction = %+v, want %+v", got[0], want)
 	}
@@ -109,7 +109,7 @@ func TestParseBankWorkbookACVEAnonyme(t *testing.T) {
 		t.Fatalf("ParseBankWorkbook() returned %d transactions, want 60", len(got))
 	}
 	if want := (Transaction{
-		Date: shared.NewDate(2026, 10, 1), Libelle: "JV LIVRET 11 VERS CPTE 01", Montant: 200000, Monnaie: ds.Euros,
+		Date: shared.NewDate(2026, 10, 1), Libelle: "JV LIVRET 11 VERS CPTE 01", Montant: 200000, Currency: ds.Euros,
 	}); got[0].Transaction != want {
 		t.Errorf("first transaction = %+v, want %+v", got[0], want)
 	}
@@ -126,14 +126,14 @@ func TestParseBankWorkbookACVEAnonyme(t *testing.T) {
 	}
 
 	if want := (Transaction{
-		Date: shared.NewDate(2026, 12, 1), Libelle: "VIR INST YYYY xxxx YYYYY xxxxxx DON POUR ACVE DE xxxxx ET xxxxxx yyyy", Montant: 100000, Monnaie: ds.Euros,
+		Date: shared.NewDate(2026, 12, 1), Libelle: "VIR INST YYYY xxxx YYYYY xxxxxx DON POUR ACVE DE xxxxx ET xxxxxx yyyy", Montant: 100000, Currency: ds.Euros,
 	}); got[len(got)-1].Transaction != want {
 		t.Errorf("last transaction = %+v, want %+v", got[len(got)-1], want)
 	}
 
 	for i, transaction := range got {
-		if transaction.Monnaie != ds.Euros {
-			t.Errorf("transaction %d has currency %v, want %v", i, transaction.Monnaie, ds.Euros)
+		if transaction.Currency != ds.Euros {
+			t.Errorf("transaction %d has currency %v, want %v", i, transaction.Currency, ds.Euros)
 		}
 	}
 }

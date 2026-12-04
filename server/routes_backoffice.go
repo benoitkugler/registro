@@ -84,6 +84,7 @@ func setupRoutesBackoffice(e *echo.Echo, ct *backoffice.Controller) {
 	gr.POST("/api/v1/backoffice/dossiers/quotient-familial", ct.DossiersValidateQuotientFamilial)
 
 	gr.POST("/api/v1/backoffice/virements/import", ct.VirementsImport)
+	gr.POST("/api/v1/backoffice/virements/import/validate", ct.VirementImportValidated)
 
 	gr.GET("/api/v1/backoffice/structureaides", ct.StructureaidesGet)
 	gr.PUT("/api/v1/backoffice/structureaides", ct.StructureaideCreate)

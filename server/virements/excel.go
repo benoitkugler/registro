@@ -107,10 +107,10 @@ func ParseCreditMutuelBankWorkbook(content []byte) ([]MatchedTransaction, error)
 		}
 
 		row := Transaction{
-			Date:    date,
-			Libelle: strings.TrimSpace(label),
-			Montant: amount,
-			Monnaie: currency,
+			Date:     date,
+			Libelle:  strings.TrimSpace(label),
+			Montant:  amount,
+			Currency: currency,
 		}
 		transactions = append(transactions, MatchedTransaction{row, parseVirementLibelle(row.Libelle)})
 	}
