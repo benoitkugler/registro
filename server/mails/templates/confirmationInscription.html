@@ -1,4 +1,6 @@
 {{ define "content" }}
+{{ $resteAStatuer := gt (len .AStatuer) 0 }}
+{{ $acompteDu := and .Acompte.Total (not $resteAStatuer) }}
 <table cellpadding="0">
   <!-- Phrase positive systématique -->
   <tr>
@@ -72,15 +74,30 @@
   <tr>
     <td>
       <br />
-      Pour les séjours suivants, un acompte de
-      <b>{{ .Acompte.Total }}</b> ({{ .Acompte.Percent }} % du prix du séjour)
-      est à régler au plus vite :
+      Les séjours suivants demandent un acompte ({{ .Acompte.Percent }} % du prix du séjour) :
       <ul>
         {{ range .Acompte.Participants }}
         <li>{{ .Personne }} sur le séjour {{ .Camp }} : {{ .Acompte }}</li>
         {{ end }}
       </ul>
+      L'acompte de <b>{{ .Acompte.Total }}</b> {{ if $resteAStatuer }}est à régler dès que les demandes en attente auront été validées{{ else }}est à régler au plus vite{{ end }}. <br/>
       Le solde total sera demandé ultérieurement.
+    </td>
+  </tr>
+  {{ end }}
+
+  <!-- avertissement : règlement bloqué tant qu'aucune demande n'a été envoyée -->
+  {{ if .Asso.RequireDemandePaiement }}
+  <tr>
+    <td>
+      <br />
+      {{ if $acompteDu }}
+      Attention : l'acompte ci-dessus est à régler dès maintenant, mais le solde du séjour ne pourra être effectué qu'après réception d'une Demande de règlement.
+      {{ else if .Acompte.Total }}
+
+      {{ else }}
+      Attention : merci d'attendre une Demande de règlement avant de régler le séjour.
+      {{ end }}
     </td>
   </tr>
   {{ end }}
@@ -88,10 +105,7 @@
   <tr>
     <td>
       <br />
-      Vous pouvez retrouver ces informations, nous contacter {{ if
-      .Acompte.Total }}et procéder au règlement de l'acompte{{ else if not
-      .Asso.RequireDemandePaiement }}ou procéder au règlement{{ end }} en
-      cliquant sur le bouton ci-dessous.
+      Vous pouvez retrouver ces informations, nous contacter {{ if not $resteAStatuer }}{{ if $acompteDu }}et procéder au règlement de l'acompte{{ else if not .Asso.RequireDemandePaiement }}ou procéder au règlement{{ end }}{{ end }} en cliquant sur le bouton ci-dessous.
     </td>
   </tr>
   <tr>

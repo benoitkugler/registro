@@ -271,6 +271,62 @@ func TestConfirmationInscription_PaiementStatement(t *testing.T) {
 	}
 }
 
+func TestConfirmationInscription_DemandePaiementWarning(t *testing.T) {
+	cfg, _ := loadEnv(t)
+	contact, url := Contact{Prenom: "Benoit", Sexe: pr.Woman}, "https://acve.fr/confirme"
+	inscrits := []Participant{{"Benoit Kugler", "C2 2025"}}
+	acompte := AcompteInfo{
+		Total:   "20 €",
+		Percent: 10,
+		Participants: []AcompteParticipant{
+			{Personne: "Benoit Kugler", Camp: "C2 2025", Acompte: "20 €"},
+		},
+	}
+	aStatuer := []Participant{{"Benoit A statuer", "C3 2025"}}
+
+	render := func(index int, require bool, acompte AcompteInfo, aStatuer []Participant) string {
+		asso := cfg
+		asso.RequireDemandePaiement = require
+		html, err := ConfirmationInscription(asso, contact, url, inscrits, nil, nil, aStatuer, acompte)
+		tu.AssertNoErr(t, err)
+		tu.Write(t, fmt.Sprintf("ConfirmationInscription_paiement_notice_%d.html", index), []byte(html))
+		return html
+	}
+
+	// RequireDemandePaiement + no acompte + no remaining AStatuer
+	html := render(0, true, AcompteInfo{}, nil)
+	tu.Assert(t, strings.Contains(html, "Attention :"))
+	tu.Assert(t, strings.Contains(html, "Demande de règlement"))
+	tu.Assert(t, strings.Contains(html, "merci d'attendre une Demande de règlement avant de régler le séjour."))
+	tu.Assert(t, !strings.Contains(html, "l'acompte ci-dessus est à régler dès maintenant"))
+	tu.Assert(t, !strings.Contains(html, "<b>Attention"))
+
+	// RequireDemandePaiement + acompte + no remaining AStatuer
+	html = render(1, true, acompte, nil)
+	tu.Assert(t, strings.Contains(html, "Attention :"))
+	tu.Assert(t, strings.Contains(html, "l'acompte ci-dessus est à régler dès maintenant"))
+	tu.Assert(t, strings.Contains(html, "solde du séjour"))
+	tu.Assert(t, strings.Contains(html, "Demande de règlement"))
+	tu.Assert(t, strings.Contains(html, "procéder au règlement de l'acompte"))
+
+	// RequireDemandePaiement + remaining AStatuer: payment not open at all
+	html = render(2, true, acompte, aStatuer)
+	tu.Assert(t, !strings.Contains(html, "Attention :"))
+	tu.Assert(t, !strings.Contains(html, "Demande de règlement"))
+	tu.Assert(t, !strings.Contains(html, "l'acompte ci-dessus est à régler dès maintenant"))
+	tu.Assert(t, !strings.Contains(html, "procéder au règlement"))
+	tu.Assert(t, !strings.Contains(html, "est à régler au plus vite"))
+	tu.Assert(t, strings.Contains(html, "est à régler dès que les demandes en attente"))
+
+	// no RequireDemandePaiement: no warning
+	html = render(3, false, AcompteInfo{}, nil)
+	tu.Assert(t, !strings.Contains(html, "Attention :"))
+	tu.Assert(t, !strings.Contains(html, "Demande de règlement"))
+	html = render(4, false, acompte, aStatuer)
+	tu.Assert(t, !strings.Contains(html, "Attention :"))
+	tu.Assert(t, !strings.Contains(html, "Demande de règlement"))
+}
+
 func TestNotifieFusionDossier(t *testing.T) {
 	cfg, _ := loadEnv(t)
 
