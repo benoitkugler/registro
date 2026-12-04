@@ -349,6 +349,21 @@ export interface UpdatePendingInscriptionIn {
   Id: IdInscription;
   Mail: string;
 }
+// registro/controllers/backoffice.VirementImportRow
+export interface VirementImportRow {
+  Transaction: Transaction;
+  Match: Match;
+  MatchType: VirementMatchType;
+  Dossiers: DossierHeader[] | null;
+  AlreadyMatched: AlreadyImported;
+}
+// registro/controllers/backoffice.VirementImportValidatedIn
+export interface VirementImportValidatedIn {
+  IdDossier: IdDossier;
+  Transaction: Transaction;
+  Match: Match;
+  Label: string;
+}
 // registro/controllers/files.DemandeStat
 export interface DemandeStat {
   Title: string;
@@ -1251,6 +1266,49 @@ export interface OptID_IdDossier {
   Id: IdDossier;
   Valid: boolean;
 }
+// registro/virements.AlreadyImported
+export const AlreadyImported = {
+  NotImported: 0,
+  ProbablyImported: 1,
+  UserImported: 2,
+} as const;
+export type AlreadyImported =
+  (typeof AlreadyImported)[keyof typeof AlreadyImported];
+
+export const AlreadyImportedLabels: Record<AlreadyImported, string> = {
+  [AlreadyImported.NotImported]: "Nouvelle",
+  [AlreadyImported.ProbablyImported]: "Doublon probable",
+  [AlreadyImported.UserImported]: "Importé",
+};
+
+// registro/virements.Match
+export interface Match {
+  Reference: string;
+  PersonName: string;
+  Donation: boolean;
+}
+// registro/virements.Transaction
+export interface Transaction {
+  Date: Date;
+  Libelle: string;
+  Montant: Int;
+  Currency: Currency;
+}
+// registro/virements.VirementMatchType
+export const VirementMatchType = {
+  VirementNotMatched: 0,
+  VirementMatchedByPersonName: 1,
+  VirementMatchedByIN: 2,
+} as const;
+export type VirementMatchType =
+  (typeof VirementMatchType)[keyof typeof VirementMatchType];
+
+export const VirementMatchTypeLabels: Record<VirementMatchType, string> = {
+  [VirementMatchType.VirementNotMatched]: "Non identifié",
+  [VirementMatchType.VirementMatchedByPersonName]: "Nom du responsable",
+  [VirementMatchType.VirementMatchedByIN]: "Code de virement",
+};
+
 export type Month = Int & { __opaque_int__: "Month" };
 
 /** AbstractAPI provides auto-generated API calls and should be used 
@@ -2001,6 +2059,39 @@ export abstract class AbstractAPI {
     try {
       await Axios.post(fullUrl, params, { headers: this.getHeaders() });
       return true;
+    } catch (error) {
+      this.handleError(error);
+    }
+  }
+
+  /** VirementsImport performs the request and handles the error */
+  async VirementsImport(file: File) {
+    const fullUrl = this.baseURL + "/api/v1/backoffice/virements/import";
+    this.startRequest();
+    try {
+      const formData = new FormData();
+      formData.append("file", file, file.name);
+      const rep: AxiosResponse<VirementImportRow[] | null> = await Axios.post(
+        fullUrl,
+        formData,
+        { headers: this.getHeaders() },
+      );
+      return rep.data;
+    } catch (error) {
+      this.handleError(error);
+    }
+  }
+
+  /** VirementImportValidated performs the request and handles the error */
+  async VirementImportValidated(params: VirementImportValidatedIn) {
+    const fullUrl =
+      this.baseURL + "/api/v1/backoffice/virements/import/validate";
+    this.startRequest();
+    try {
+      const rep: AxiosResponse<Paiement> = await Axios.post(fullUrl, params, {
+        headers: this.getHeaders(),
+      });
+      return rep.data;
     } catch (error) {
       this.handleError(error);
     }

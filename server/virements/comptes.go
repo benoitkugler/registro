@@ -29,9 +29,9 @@ type Match struct {
 type VirementMatchType uint8
 
 const (
-	VirementNotMatched VirementMatchType = iota
-	VirementMatchedByPersonName
-	VirementMatchedByIN
+	VirementNotMatched          VirementMatchType = iota // Non identifié
+	VirementMatchedByPersonName                          // Nom du responsable
+	VirementMatchedByIN                                  // Code de virement
 )
 
 // AlreadyImported describes how confidently a bank transaction has already
@@ -39,7 +39,7 @@ const (
 type AlreadyImported uint8
 
 const (
-	NotImported AlreadyImported = iota // Nouvelle
+	NotImported AlreadyImported = iota // Nouveau
 	// date, amount and currency match an existing paiement
 	ProbablyImported // Doublon probable
 	// exact transaction was confirmed and imported by the user

@@ -27,7 +27,7 @@ func TestVirementsImport(t *testing.T) {
 
 	namePerson, err := pr.Personne{Identite: pr.Identite{Prenom: "Alice", Nom: "Éxample"}}.Insert(db)
 	tu.AssertNoErr(t, err)
-	nameDossier, err := ds.Dossier{IdTaux: 1, IdResponsable: namePerson.Id}.Insert(db)
+	_, err = ds.Dossier{IdTaux: 1, IdResponsable: namePerson.Id}.Insert(db)
 	tu.AssertNoErr(t, err)
 
 	referencePerson, err := pr.Personne{Identite: pr.Identite{Prenom: "Bob", Nom: "Example"}}.Insert(db)
@@ -70,9 +70,12 @@ func TestVirementsImport(t *testing.T) {
 	tu.Assert(t, len(rows[0].Dossiers) == 1 && rows[0].Dossiers[0].Id == referenceDossier.Id)
 	tu.Assert(t, rows[0].Dossiers[0].Responsable != "" && rows[0].Dossiers[0].Participants == "")
 	tu.Assert(t, rows[0].AlreadyMatched == virements.ProbablyImported)
-	tu.Assert(t, rows[1].MatchType == virements.VirementMatchedByPersonName)
-	tu.Assert(t, len(rows[1].Dossiers) == 1 && rows[1].Dossiers[0].Id == nameDossier.Id)
+	// unmatched label
+	tu.Assert(t, rows[1].MatchType == virements.VirementNotMatched)
+	tu.Assert(t, len(rows[1].Dossiers) == 0)
 	tu.Assert(t, rows[1].AlreadyMatched == virements.NotImported)
+	// donation row: no dossier is proposed, even though the name matches
+	tu.Assert(t, rows[2].Match.Donation)
 	tu.Assert(t, rows[2].MatchType == virements.VirementNotMatched)
 	tu.Assert(t, len(rows[2].Dossiers) == 0)
 	tu.Assert(t, rows[2].AlreadyMatched == virements.NotImported)
@@ -102,6 +105,37 @@ func newVirementValidatedTestDB(t *testing.T) (Controller, ds.Dossier) {
 	dossier, err := ds.Dossier{IdTaux: 1, IdResponsable: personne.Id}.Insert(db)
 	tu.AssertNoErr(t, err)
 	return Controller{db: db.DB}, dossier
+}
+
+func TestVirementsImportNeverProposesDonation(t *testing.T) {
+	ct, dossier := newVirementValidatedTestDB(t)
+
+	assertNoProposal := func(match virements.Match) {
+		t.Helper()
+		rows, err := matchVirements(ct.db, []virements.MatchedTransaction{{
+			Transaction: virements.Transaction{
+				Date:     shared.NewDate(2026, 10, 1),
+				Libelle:  "VIR MME ALICE EXAMPLE DON POUR ACVE",
+				Montant:  3000,
+				Currency: ds.Euros,
+			},
+			Match: match,
+		}})
+		tu.AssertNoErr(t, err)
+		tu.Assert(t, len(rows) == 1)
+		tu.Assert(t, rows[0].Match.Donation)
+		tu.Assert(t, rows[0].MatchType == virements.VirementNotMatched)
+		tu.Assert(t, len(rows[0].Dossiers) == 0)
+	}
+
+	// would match by responsable name without the Donation flag
+	assertNoProposal(virements.Match{PersonName: "Alice Example", Donation: true})
+	// would match by IN reference without the Donation flag
+	assertNoProposal(virements.Match{
+		Reference:  OffuscateurVirements.Mask(dossier.Id),
+		PersonName: "Alice Example",
+		Donation:   true,
+	})
 }
 
 func TestVirementImportValidated(t *testing.T) {

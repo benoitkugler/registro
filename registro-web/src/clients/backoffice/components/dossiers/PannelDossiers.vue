@@ -26,6 +26,14 @@
                 ></v-list-item>
                 <v-divider></v-divider>
                 <v-list-item
+                  title="Importer des virements..."
+                  subtitle="Importer un relevé bancaire et attribuer les virements"
+                  prepend-icon="mdi-bank-transfer"
+                  @click="showVirementsImport = true"
+                >
+                </v-list-item>
+                <v-divider></v-divider>
+                <v-list-item
                   title="Demande de paiement..."
                   subtitle="Paramétrer et envoyer une demande/relance, pour un séjour"
                   prepend-icon="mdi-invoice-send"
@@ -142,6 +150,13 @@
     <v-dialog v-model="showRemisesHints" max-width="800px">
       <RemisesHintsCard :all-camps="allCamps"></RemisesHintsCard>
     </v-dialog>
+
+    <!-- import de virements -->
+    <v-dialog v-model="showVirementsImport">
+      <VirementsImportCard
+        @validated="onVirementValidated"
+      ></VirementsImportCard>
+    </v-dialog>
   </v-row>
 </template>
 
@@ -180,6 +195,7 @@ import { readJSONStream } from "@/utils";
 import RequestProgressCard from "../../../../components/RequestProgressCard.vue";
 import type { Int } from "@/urls";
 import RemisesHintsCard from "./dossiers/RemisesHintsCard.vue";
+import VirementsImportCard from "./VirementsImportCard.vue";
 
 const props = defineProps<{
   initialDossier?: IdDossier;
@@ -251,6 +267,13 @@ async function onSelectDossier(d: DossierHeader) {
 async function ensureDossier() {
   if (dossierDetails.value != null)
     loadDossier(dossierDetails.value.Dossier.Dossier.Id);
+}
+
+const showVirementsImport = ref(false);
+function onVirementValidated(idDossier: IdDossier) {
+  if (dossierDetails.value?.Dossier.Dossier.Id == idDossier) {
+    ensureDossier();
+  }
 }
 
 const showCreateDossier = ref(false);

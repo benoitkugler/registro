@@ -159,17 +159,22 @@ func matchVirements(db dossiers.DB, transactions []virements.MatchedTransaction)
 		if userMatched.Has(virementTransactionID(transaction.Transaction)) {
 			state = virements.UserImported
 		}
-		rows[i] = VirementImportRow{
+		row := VirementImportRow{
 			Transaction:    transaction.Transaction,
 			Match:          transaction.Match,
 			MatchType:      virements.VirementNotMatched,
 			AlreadyMatched: state,
 		}
+		// never propose a dossier for a donation
+		if transaction.Donation {
+			rows[i] = row
+			continue
+		}
 
 		if id, ok := OffuscateurVirements.Unmask(transaction.Match.Reference); ok {
 			if _, found := allDossiers[id]; found {
 				matchedIDs[i] = []dossiers.IdDossier{id}
-				rows[i].MatchType = virements.VirementMatchedByIN
+				row.MatchType = virements.VirementMatchedByIN
 				candidateIDs.Add(id)
 			}
 		}
@@ -177,10 +182,11 @@ func matchVirements(db dossiers.DB, transactions []virements.MatchedTransaction)
 			candidates := dossierIDsByName[search.Normalize(transaction.Match.PersonName)]
 			if len(candidates) != 0 {
 				matchedIDs[i] = utils.MapKeysSorted(candidates)
-				rows[i].MatchType = virements.VirementMatchedByPersonName
+				row.MatchType = virements.VirementMatchedByPersonName
 				candidateIDs.AddAll(matchedIDs[i])
 			}
 		}
+		rows[i] = row
 	}
 
 	headers := make(map[dossiers.IdDossier]DossierHeader)

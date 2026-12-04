@@ -1,6 +1,6 @@
 <template>
   <v-autocomplete
-    label="Dossier"
+    :label="props.label === undefined ? 'Dossier' : props.label"
     variant="outlined"
     density="compact"
     :readonly="props.readonly"
@@ -39,13 +39,21 @@ import { nullableToZeroable, zeroableToNullable } from "@/utils";
 import { onMounted, ref } from "vue";
 const props = defineProps<{
   readonly?: boolean;
+  label?: string;
+  suggestions?: DossierHeader[];
 }>();
 
 const modelValue = defineModel<IdDossier>({ required: true });
 
 const items = ref<{ title: string; subtitle: string; value: IdDossier }[]>([]);
 
-onMounted(fetchInitial);
+onMounted(() => {
+  if (props.suggestions?.length) {
+    items.value = props.suggestions.map(dossierToItem);
+  } else {
+    fetchInitial();
+  }
+});
 
 function dossierToItem(d: DossierHeader) {
   return {
