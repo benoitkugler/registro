@@ -16,7 +16,7 @@ import (
 	tu "registro/utils/testutils"
 	"registro/virements"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 func TestVirementsImport(t *testing.T) {

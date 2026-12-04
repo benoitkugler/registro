@@ -18,7 +18,7 @@ import (
 	"registro/utils"
 	"registro/virements"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 type VirementImportRow struct {
@@ -29,7 +29,7 @@ type VirementImportRow struct {
 	AlreadyMatched virements.AlreadyMatched
 }
 
-func (ct *Controller) VirementsImport(c echo.Context) error {
+func (ct *Controller) VirementsImport(c *echo.Context) error {
 	header, err := c.FormFile("file")
 	if err != nil {
 		return err
@@ -58,7 +58,7 @@ type VirementImportValidatedIn struct {
 	Label       string // mandatory; initialized by the front-end with Transaction.Libelle
 }
 
-func (ct *Controller) VirementImportValidated(c echo.Context) error {
+func (ct *Controller) VirementImportValidated(c *echo.Context) error {
 	var args VirementImportValidatedIn
 	if err := c.Bind(&args); err != nil {
 		return err
