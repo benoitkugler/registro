@@ -9,6 +9,7 @@ func TestAPIConstructors(t *testing.T) {
 	t.Setenv("STRIPE_WEBHOOK", "test-webhook")
 	t.Setenv("PAYREXX_INSTANCE", "test-instance")
 	t.Setenv("PAYREXX_API_KEY", "test-key")
+	t.Setenv("PAYREXX_WEBHOOK_SECRET", "test-webhook-secret")
 	t.Setenv("ANCV_SHOP_ID", "10000065")
 	t.Setenv("ANCV_SEAL_KEY", "test-seal-key")
 	t.Setenv("ANCV_SEAL_VERSION", "version-test")
@@ -44,6 +45,25 @@ func TestAPIConstructors(t *testing.T) {
 				t.Fatalf("constructor returned an error: %v", err)
 			}
 		})
+	}
+}
+
+func TestNewPayrexx(t *testing.T) {
+	t.Setenv("PAYREXX_INSTANCE", "test-instance")
+	t.Setenv("PAYREXX_API_KEY", "test-key")
+	t.Setenv("PAYREXX_WEBHOOK_SECRET", "test-webhook-secret")
+
+	cfg, err := NewPayrexx()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Instance != "test-instance" || cfg.ApiKey != "test-key" || cfg.WebhookSecret != "test-webhook-secret" {
+		t.Fatalf("unexpected config: %+v", cfg)
+	}
+
+	t.Setenv("PAYREXX_WEBHOOK_SECRET", "")
+	if _, err := NewPayrexx(); err == nil {
+		t.Fatal("a missing webhook secret should be rejected")
 	}
 }
 

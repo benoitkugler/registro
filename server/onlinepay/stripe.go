@@ -128,9 +128,15 @@ func parseStripePaiement(db ds.DB, session *stripe.CheckoutSession) (ds.Paiement
 		return ds.Paiement{}, err
 	}
 
+	// Stripe collects a customer name on the Checkout page: use it when
+	// present, otherwise fall back to the dossier responsable.
+	providerName := ""
+	if session.CustomerDetails != nil {
+		providerName = session.CustomerDetails.Name
+	}
 	paiement := ds.Paiement{
 		IdDossier: dossier.Dossier.Id,
-		Payeur:    dossier.Responsable().NOMPrenom(),
+		Payeur:    payeurName(providerName, dossier.Responsable().NOMPrenom()),
 		Mode:      ds.EnLigne,
 		Label:     session.PaymentIntent.ID,
 		Montant:   ds.Montant{Cent: montant, Currency: currency},

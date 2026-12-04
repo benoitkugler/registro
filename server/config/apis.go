@@ -162,11 +162,13 @@ func NewHorizon() (out Horizon, err error) {
 }
 
 type Payrexx struct {
-	Instance string
-	ApiKey   string
+	Instance      string
+	ApiKey        string
+	WebhookSecret string // signing key of the Payrexx webhooks (X-Webhook-Signature)
 }
 
-// NewPayrexx loads PAYREXX_INSTANCE and PAYREXX_API_KEY env. variables
+// NewPayrexx loads PAYREXX_INSTANCE, PAYREXX_API_KEY and
+// PAYREXX_WEBHOOK_SECRET env. variables
 func NewPayrexx() (Payrexx, error) {
 	instance := os.Getenv("PAYREXX_INSTANCE")
 	if instance == "" {
@@ -178,7 +180,12 @@ func NewPayrexx() (Payrexx, error) {
 		return Payrexx{}, errors.New("missing env PAYREXX_API_KEY")
 	}
 
-	return Payrexx{instance, apiKey}, nil
+	webhookSecret := os.Getenv("PAYREXX_WEBHOOK_SECRET")
+	if webhookSecret == "" {
+		return Payrexx{}, errors.New("missing env PAYREXX_WEBHOOK_SECRET")
+	}
+
+	return Payrexx{instance, apiKey, webhookSecret}, nil
 }
 
 type Compta struct {

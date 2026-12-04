@@ -12,6 +12,7 @@ func TestNewProvider(t *testing.T) {
 	t.Setenv("STRIPE_WEBHOOK", "test-webhook")
 	t.Setenv("PAYREXX_INSTANCE", "test-instance")
 	t.Setenv("PAYREXX_API_KEY", "test-key")
+	t.Setenv("PAYREXX_WEBHOOK_SECRET", "test-webhook-secret")
 
 	provider, err := NewProvider(config.OnlinePayStripe)
 	tu.AssertNoErr(t, err)

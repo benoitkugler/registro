@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 
 	"registro/config"
 	ds "registro/sql/dossiers"
@@ -48,6 +49,15 @@ var (
 	_ Provider = stripeApi{}
 	_ Provider = payrexx{}
 )
+
+// payeurName returns the payer name reported by the provider, or the dossier
+// responsable when the provider did not supply a usable name.
+func payeurName(providerName, fallback string) string {
+	if name := strings.TrimSpace(providerName); name != "" {
+		return name
+	}
+	return fallback
+}
 
 // NewProvider builds the provider selected by the association config.
 // It loads only the credentials needed by that provider.

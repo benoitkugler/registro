@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"os/exec"
+	"strconv"
 	"testing"
 
 	"registro/config"
@@ -13,6 +14,8 @@ import (
 	ds "registro/sql/dossiers"
 	pr "registro/sql/personnes"
 	tu "registro/utils/testutils"
+
+	"github.com/stripe/stripe-go/v87"
 )
 
 func TestInitGateway(t *testing.T) {
@@ -108,4 +111,32 @@ func TestStripeReceivePayment(t *testing.T) {
 	}
 	testCurrency(t, ds.Euros)
 	testCurrency(t, ds.FrancsSuisse)
+}
+
+// TestStripeParsePaiement checks that the name collected by Checkout takes
+// precedence over the dossier responsable, with no Stripe CLI required.
+func TestStripeParsePaiement(t *testing.T) {
+	db, idDossier := payrexxTestDB(t)
+	session := &stripe.CheckoutSession{
+		Currency:    "chf",
+		AmountTotal: 2530,
+		Metadata: map[string]string{
+			metadataKey: strconv.Itoa(int(idDossier)),
+		},
+		CustomerDetails: &stripe.CheckoutSessionCustomerDetails{Name: "Alice Example"},
+		PaymentIntent:   &stripe.PaymentIntent{ID: "pi_test"},
+	}
+
+	paiement, err := parseStripePaiement(db, session)
+	tu.AssertNoErr(t, err)
+	if paiement.Payeur != "Alice Example" {
+		t.Fatalf("unexpected payeur %q", paiement.Payeur)
+	}
+
+	session.CustomerDetails = nil
+	paiement, err = parseStripePaiement(db, session)
+	tu.AssertNoErr(t, err)
+	if paiement.Payeur != "DOE Jane" {
+		t.Fatalf("unexpected fallback payeur %q", paiement.Payeur)
+	}
 }
