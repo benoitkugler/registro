@@ -39,9 +39,10 @@ func TestPending(t *testing.T) {
 			DateNaissance: shared.NewDate(1950, 1, 1),
 		},
 		Participants: []inAPI.Participant{{
-			IdCamp:        camp.Id,
-			Sexe:          pr.Man,
-			DateNaissance: shared.NewDate(2000, 1, 1),
+			IdCamp:                camp.Id,
+			Sexe:                  pr.Man,
+			DateNaissance:         shared.NewDate(2000, 1, 1),
+			AllergiesAlimentaires: sql.NullBool{Valid: true},
 		}},
 	})
 	tu.AssertNoErr(t, err)
