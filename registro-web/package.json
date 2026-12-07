@@ -18,6 +18,7 @@
         "axios": "^1.22.0",
         "chartjs-plugin-autocolors": "^0.5.2",
         "core-js": "^3.51.0",
+        "qrcode.vue": "^3.11.1",
         "roboto-fontface": "^0.10.0",
         "tinymce": "^8.11.1",
         "vue": "^3.5.47",

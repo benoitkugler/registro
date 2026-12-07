@@ -12,6 +12,7 @@
     </v-alert>
 
     <DirecteurMobileCard
+      :directeur-url="directeurURL"
       :direct-upload-link="directUploadURL"
       class="mt-6"
     ></DirecteurMobileCard>
@@ -30,6 +31,7 @@ function goToSejour() {
   router.push({ path: "/summary" });
 }
 
+const directeurURL = ref("");
 const directUploadURL = ref("");
 
 onMounted(async () => {
@@ -38,6 +40,7 @@ onMounted(async () => {
   const res = await controller.GetCompta({ IdCompta: controller.idCompta });
   if (res === undefined) return;
 
+  directeurURL.value = res.DirecteurURL;
   directUploadURL.value = res.DirectUploadDirecteurURL;
 });
 </script>

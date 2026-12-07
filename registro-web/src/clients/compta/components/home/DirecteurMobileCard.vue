@@ -15,7 +15,31 @@
             </div>
           </div>
           <ol class="pl-5">
-            <li>Ouvrez ce site dans Chrome.</li>
+            <li>
+              Ouvrez ce site dans Chrome.
+              <v-row no-gutters justify="space-between">
+                <v-col cols="auto">
+                  <v-btn
+                    variant="tonal"
+                    prepend-icon="mdi-content-copy"
+                    :disabled="!directeurUrl"
+                    @click="copyDirecteurURL"
+                  >
+                    Copier le lien d'accès
+                  </v-btn>
+                </v-col>
+                <v-col cols="auto">
+                  <v-btn
+                    variant="tonal"
+                    prepend-icon="mdi-qrcode"
+                    :disabled="!directeurUrl"
+                    @click="showQRCode = true"
+                  >
+                    Afficher le QR code
+                  </v-btn>
+                </v-col>
+              </v-row>
+            </li>
             <li>
               Cliquez sur « Ajouter à l'écran d'accueil » ou « Installer
               l'application ».
@@ -83,17 +107,45 @@
       </v-row>
     </v-card-text>
   </v-card>
+
+  <v-dialog v-model="showQRCode" max-width="500">
+    <v-card class="text-start" title="Lien d'accès à la comptabilité">
+      <v-card-text>
+        <p class="mb-4">
+          Scannez ce QR code avec l'appareil photo de votre téléphone pour
+          ouvrir votre espace Comptabilité.
+        </p>
+        <div class="d-flex justify-center">
+          <QrcodeVue
+            :value="directeurUrl"
+            :size="256"
+            :margin="2"
+            level="M"
+            render-as="svg"
+          />
+        </div>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn color="primary" @click="showQRCode = false">Fermer</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script lang="ts" setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import QrcodeVue from "qrcode.vue";
 import { controller } from "../../logic/logic";
+import installation_compta from "@/assets/installation_compta.jpg";
+import { copyToClipboard } from "@/utils";
 
 const props = defineProps<{
+  directeurUrl: string;
   directUploadLink: string;
 }>();
 
-import installation_compta from "@/assets/installation_compta.jpg";
+const showQRCode = ref(false);
 
 // Shortcut: "Comptabilité des séjours" (Share Sheet / action extension)
 // In: image or PDF (errors with "Aucun fichier à téléverser" if none).
@@ -116,15 +168,35 @@ const isAppleDevice = computed(() => {
   );
 });
 
-async function copyUploadURL() {
-  if (!props.directUploadLink) return;
+async function toClipboard(
+  value: string,
+  successMessage: string,
+  errorMessage: string,
+) {
+  if (!value) return;
   try {
-    await navigator.clipboard.writeText(props.directUploadLink);
+    copyToClipboard(value);
   } catch {
-    console.log(props.directUploadLink); // required on localhost in dev mode
-    controller.showMessage("Impossible de copier l'adresse de dépôt.", "error");
+    console.log(value); // required on localhost in dev mode
+    controller.showMessage(errorMessage, "error");
     return;
   }
-  controller.showMessage("Adresse de dépôt copiée dans le presse-papier.");
+  controller.showMessage(successMessage);
+}
+
+function copyDirecteurURL() {
+  return toClipboard(
+    props.directeurUrl,
+    "Lien d'accès copié dans le presse-papier.",
+    "Impossible de copier le lien d'accès.",
+  );
+}
+
+function copyUploadURL() {
+  return toClipboard(
+    props.directUploadLink,
+    "Adresse de dépôt copiée dans le presse-papier.",
+    "Impossible de copier l'adresse de dépôt.",
+  );
 }
 </script>
