@@ -8,7 +8,7 @@
     "
   >
     <v-card-text>
-      <v-form class="mt-2">
+      <v-form ref="form" class="mt-2">
         <v-row>
           <v-col md="3" sm="6" cols="12">
             <v-text-field
@@ -138,10 +138,19 @@ import type { Date_, Pays, ResponsableLegal } from "../logic/api";
 import { ageFrom, isDateZero } from "@/components/date";
 import { Phones } from "@/phones";
 import { FormRules } from "@/utils";
-import { onMounted } from "vue";
+import { onMounted, useTemplateRef } from "vue";
 import { useDisplay } from "vuetify";
 
 const respo = defineModel<ResponsableLegal>({ required: true });
+
+const form = useTemplateRef("form");
+
+defineExpose({
+  async validate() {
+    const result = await form.value?.validate();
+    return result?.valid ?? true;
+  },
+});
 
 onMounted(() => {
   onChangePays(respo.value.Pays);

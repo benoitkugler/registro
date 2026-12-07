@@ -198,6 +198,11 @@ export namespace FormRules {
       return ensureNumber(s) ? true : error;
     };
   }
+  export function requiredBool(error: string) {
+    return (s: boolean | null) => {
+      return s !== null ? true : error;
+    };
+  }
 
   export type TelRule = (l: Tel) => true | string;
   export function requiredTel(error: string) {

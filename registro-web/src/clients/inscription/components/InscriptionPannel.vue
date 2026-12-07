@@ -37,10 +37,11 @@
 
       <v-stepper-window class="ma-1 mb-0">
         <v-stepper-window-item :value="1">
-          <Step1 v-model="inner.Responsable"></Step1>
+          <Step1 ref="step1" v-model="inner.Responsable"></Step1>
         </v-stepper-window-item>
         <v-stepper-window-item :value="2">
           <Step2
+            ref="step2"
             :model-value="inner.Participants || []"
             @update:model-value="(l) => (inner.Participants = l)"
             :camps="props.camps.filter((c) => !c.IsClosed)"
@@ -57,6 +58,7 @@
         </v-stepper-window-item>
         <v-stepper-window-item :value="4">
           <Step4
+            ref="step4"
             v-model:partage-adresse="inner.PartageAdressesOK"
             v-model:mails="inner.CopiesMails"
             v-model:message="inner.Message"
@@ -79,7 +81,7 @@
         <template #next>
           <v-btn
             v-if="tab != 4"
-            @click="next"
+            @click="goNext(next)"
             variant="text"
             append-icon="mdi-chevron-right"
             >Suivant</v-btn
@@ -89,7 +91,7 @@
             color="green"
             variant="outlined"
             @click="validInscription"
-            :disabled="!isInscValid || isLoading"
+            :disabled="isLoading"
             prepend-icon="mdi-check"
           >
             <template v-if="smAndUp"> Valider mon inscription </template>
@@ -102,7 +104,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, reactive, ref, watch } from "vue";
+import { computed, nextTick, reactive, ref, useTemplateRef, watch } from "vue";
 import Step1 from "./Step1.vue";
 import Step2 from "./Step2.vue";
 import Step3 from "./Step3.vue";
@@ -134,6 +136,10 @@ const { smAndUp } = useDisplay();
 const inner = reactive(copy(props.data.InitialInscription));
 
 const tab = ref(1);
+
+const step1 = useTemplateRef("step1");
+const step2 = useTemplateRef("step2");
+const step4 = useTemplateRef("step4");
 
 const hasStartedStep1 = ref(false);
 const hasStartedStep2 = ref(false);
@@ -217,12 +223,40 @@ const step4Error = computed(() => {
   return null; // everything OK
 });
 
-const isInscValid = computed(() => {
-  return isStep1Valid.value && isStep2Valid.value && isStep4Valid.value;
-});
-
 const isLoading = ref(false);
+
+async function goNext(next: () => void) {
+  if (tab.value === 1) {
+    hasStartedStep1.value = true;
+    if ((await step1.value?.validate()) === false) return;
+  } else if (tab.value === 2) {
+    hasStartedStep2.value = true;
+    if ((await step2.value?.validate()) === false) return;
+  }
+  next();
+}
+
 async function validInscription() {
+  hasStartedStep4.value = true;
+  if ((await step4.value?.validate()) === false) return;
+
+  // The stepper headers are editable, so earlier steps may have been changed
+  // since they were last validated.
+  if (!isStep1Valid.value || !isStep2Valid.value) {
+    const invalidTab = !isStep1Valid.value ? 1 : 2;
+    tab.value = invalidTab;
+    hasStartedStep1.value = true;
+    hasStartedStep2.value = true;
+    await nextTick();
+    if (invalidTab === 1) {
+      await step1.value?.validate();
+    } else {
+      await step2.value?.validate();
+    }
+    return;
+  }
+  if (!isStep4Valid.value) return;
+
   isLoading.value = true;
   const out = await controller.SaveInscription(inner);
   isLoading.value = false;

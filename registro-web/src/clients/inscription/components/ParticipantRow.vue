@@ -59,18 +59,12 @@
           </v-row>
           <v-row>
             <v-col>
-              <div>
-                <v-label class="mb-1 d-block">Allergies alimentaires ?</v-label>
-                <v-chip-group
-                  density="compact"
-                  :model-value="allergiesState"
-                  @update:model-value="allergiesState = $event"
-                  mandatory
-                >
-                  <v-chip :value="true" variant="outlined">Oui</v-chip>
-                  <v-chip :value="false" variant="outlined">Non</v-chip>
-                </v-chip-group>
-              </div>
+              <v-checkbox
+                v-model="allergiesState"
+                :indeterminate="allergiesState === null"
+                label="Le participant a des allergies alimentaires."
+                :rules="[FormRules.requiredBool('Ce champ est requis.')]"
+              />
             </v-col>
           </v-row>
         </v-col>
